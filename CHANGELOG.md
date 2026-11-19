@@ -7,21 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Changed
-- Renamed the clean-room `.decomp` package to `MeadowValley-BackToEarth-SlateOne-04.decomp` with coded internal identifiers (`meadowvalley-backtoearth-slateone-04`) and moved commercial trademark references strictly to `## License & Legal`.
-- Rewrote root documentation (`README.md`, `FEATURES.md`, `ROADMAP.md`, `CHANGELOG.md`, `SECURITY.md`) and added `CONTRIBUTING.md` for plain-English readability.
-
 ## [0.2.1] - 2026-11-18 (Beta)
 
 ### Added
-- **Multi-Tier Snapshot Materializer:** Added `materialize_decomp_tiers.py` to preserve `D1_Raw`, `D2_Structured`, `D3_Mapped`, and `D4_FunctionalRewrite` snapshots side-by-side (`--offline-synthetic` supported).
-- **Fixed-Point GTE & Sim Parity Suite:** Added `hm_gte_cop2.h` and `parity_sim_and_gte_tests.c` covering 12 deterministic `Q12` `COP2` and farm/save-XOR parity checks.
-- **Empirical Findings Docs:** Added three findings spokes under `Dev/docs/findings/` covering dual-slot overlays, farm RNG/bitsets, and MIPS ABI normalization.
+- **Multi-Tier Snapshot Materializer:** Added `materialize_decomp_tiers.py` to preserve `D1_Raw`, `D2_Structured`, `D3_Mapped`, and `D4_CleanSource` snapshots side-by-side (`--offline-synthetic` supported).
+- **Fixed-Point GTE & Sim Parity Suite:** Added `hm_gte_cop2.h` and `parity_sim_and_gte_tests.c` covering 12 deterministic `Q12` `COP2` and farm/save-XOR parity checks (`D4a` Subsystem Parity).
+- **Empirical Findings Docs & Contributor Guide:** Added three findings spokes under `Dev/docs/findings/` covering dual-slot overlays, farm RNG/bitsets, and MIPS ABI normalization, plus `CONTRIBUTING.md`.
+- **Automated Release Packager & 10-Invariant Gate:** Added `Dev/scripts/package_release.py` and `test_package_release.py` to build wrapped clean-room release mirrors and reject duplicate `.decomp` files, stale docs, flat ZIPs, `AGENTS.md` leaks, or hash drift.
 
 ### Changed
+- **Clean-Room Package & Plain-English Docs Sync:** Renamed the clean-room `.decomp` package to `MeadowValley-BackToEarth-SlateOne-04.decomp` (`meadowvalley-backtoearth-slateone-04`), moved commercial trademark references strictly to `## License & Legal`, aligned `D4_CleanSource` / `D4a` terminology, and rewrote root documentation (`README.md`, `FEATURES.md`, `ROADMAP.md`, `CHANGELOG.md`, `SECURITY.md`) for plain-English readability.
 - **52-Module Clean C Consolidation:** Merged 512 mechanical fragment files into 52 cohesive C modules (`0` decompiler-tell hits, typed arrays/enums/structs) compiled into `libharvest_moon_btn_d4.a`.
 - **Zero-Warning Compiler Gate:** Removed `-Wno-everything` suppressions in favor of `-Wall -Wextra -Wno-unused-parameter` with zero errors or warnings across Zig and `clangd`.
-- **Architecture & Package Sync:** Expanded `Dev/docs/ARCHITECTURE.md` to 10 sections and exported the updated 67-entry `.decomp` bundle.
+- **Architecture & Package Sync:** Expanded `Dev/docs/ARCHITECTURE.md` to 10 sections and exported the updated 69-entry `.decomp` bundle.
 
 ### Fixed
 - **Signedness, Halfword & Aliasing Fixes:** Resolved `-Wsign-compare` warnings in `psyq_libgs_fnt_kanji.c`, guarded `hm_cd_is_queue_busy` for host parity builds, and fixed halfword reads/writes in field/barn state helpers.

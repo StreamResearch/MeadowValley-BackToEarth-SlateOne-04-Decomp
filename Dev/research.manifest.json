@@ -11,10 +11,15 @@
   "abiProfile": "ps1-psyq-mipsel",
   "currentDecompTier": "D4",
   "goalDecompTier": "D4",
+  "d4ParityTier": "D4a",
   "currentRecompTier": "R2",
   "goalRecompTier": "R3",
+  "currentPortTier": "none",
+  "goalPortTier": "none",
   "workspaceFile": "HarvestMoonBackToNature-PlayStation.code-workspace",
   "recompProjectPath": "../../Personal/HMBackToNature-Recomp",
+  "portProjectPath": null,
+  "isHumanPlaytestSignedOff": false,
   "deferredStandalonePath": "../Corpus/standalone",
   "customUnpackerScript": "Dev/scripts/hmbtn_unpack.py",
   "binaries": [
@@ -125,8 +130,8 @@
       "report": "schemas/d4_build_report.json"
     },
     "R0": {
-      "passed": false,
-      "verifiedAtUtc": null
+      "passed": true,
+      "verifiedAtUtc": "2026-11-14T00:40:01.019Z"
     },
     "R1": {
       "passed": true,
@@ -175,9 +180,33 @@
     "S5": {
       "passed": false,
       "verifiedAtUtc": null
+    },
+    "P0": {
+      "passed": false,
+      "verifiedAtUtc": null
+    },
+    "P1": {
+      "passed": false,
+      "verifiedAtUtc": null
+    },
+    "P2": {
+      "passed": false,
+      "verifiedAtUtc": null
+    },
+    "P3": {
+      "passed": false,
+      "verifiedAtUtc": null
+    },
+    "P4": {
+      "passed": false,
+      "verifiedAtUtc": null
+    },
+    "P5": {
+      "passed": false,
+      "verifiedAtUtc": null
     }
   },
-  "updatedAtUtc": "2026-11-18T07:14:25.008Z",
+  "updatedAtUtc": "2026-11-18T22:00:00.000Z",
   "manifestType": "research-repo",
   "researchAxis": "decomp",
   "currentStudyTier": "S4",

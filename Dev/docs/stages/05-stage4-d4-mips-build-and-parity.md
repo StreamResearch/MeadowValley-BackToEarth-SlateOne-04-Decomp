@@ -1,7 +1,7 @@
 # Stage 4 (`D4`): Compilable MIPS ELF32 Build, `D4.craftsmanship` & `12/12` Q12 GTE Parity
 
 > **Game:** *Harvest Moon: Back to Nature* (`SLUS-01115`, NTSC-U, PlayStation 1)  
-> **Stage:** `D4` (`zig cc` MIPS ELF32 Compilation + Zero-Artifact Craftsmanship + `12/12` LP32 Q12 Host Parity)  
+> **Stage:** `D4` (`D4a` Subsystem Parity — `zig cc` MIPS ELF32 Compilation + Zero-Artifact Craftsmanship + `12/12` LP32 Q12 Host Parity; `D4b` Execution Parity lockstep planned)  
 > **Boundary:** 100% clean-room self-contained work derived strictly from owned retail `SLUS-01115` media.
 
 ---
@@ -18,7 +18,7 @@
 
 ### Pass 1 — MIPS ELF32 Static Build (`mipsel-freestanding-eabi`, `-mcpu=mips2`)
 - **Compiler:** `zig cc -target mipsel-freestanding-eabi -mcpu=mips2 -msoft-float -ffreestanding -fno-builtin -fno-strict-aliasing -std=gnu11 -O1 -g0 -Wall -Wextra -Wno-unused-parameter` (`-Wno-everything` completely removed across Pass 1, Pass 2, and `.clangd`; `-mcpu=mips1` triggers an LLVM `MipsISD::Sync` backend crash in Zig; `-fno-strict-aliasing` preserves host parity; `-mcpu=mips2 -msoft-float` emits valid little-endian R3000A O32 ELF32 objects `EI_CLASS=1`, `EI_DATA=1`, `ET_REL=1`, `EM_MIPS=8`).
-- **Artifacts:** All `52` logical/Psy-Q TU `D4_FunctionalRewrite` `.c` modules (`15` `sdk/`, `9` `src/`, `28` `overlays/`, `0` `6`-tell hits) + `globals_defs.c` (`53` `.o` objects) compile with `0` errors / `0` warnings and archive in `80`-file chunks into `Corpus/work/d4_build/libharvest_moon_btn_d4.a` (`2,895,210` B).
+- **Artifacts:** All `52` logical/Psy-Q TU `D4_CleanSource` `.c` modules (`15` `sdk/`, `9` `src/`, `28` `overlays/`, `0` `6`-tell hits) + `globals_defs.c` (`53` `.o` objects) compile with `0` errors / `0` warnings and archive in `80`-file chunks into `Corpus/work/d4_build/libharvest_moon_btn_d4.a` (`2,895,210` B).
 
 ### Pass 2 — LP32 Host & `Q12` GTE Parity (`x86-windows-gnu`, `-DHM_HOST_PARITY`)
 Modular `<= 250`-SLOC C TUs under `Dev/scripts/d4_harness/` (including [hm_gte_cop2.h](../../scripts/d4_harness/hm_gte_cop2.h) and [parity_sim_and_gte_tests.c](../../scripts/d4_harness/parity_sim_and_gte_tests.c)) compile with `-fno-strict-aliasing -DHM_HOST_PARITY -I Dev/scripts/d4_harness` and link directly against `src/core_mainloop/core_mainloop.c`, `src/cd_afile_overlays/cd_afile_overlays.c`, `src/render_gte_sprites/render_gte_transforms.c`, and `overlays/OVL_part11_id06.EXE/p11_entry_and_tool_stamina.c` (with `hm_cd_is_queue_busy` guarded by `#ifndef HM_HOST_PARITY` and offline fixtures/stubs from [d4_synthetic_corpus.py](../../scripts/d4_synthetic_corpus.py)):

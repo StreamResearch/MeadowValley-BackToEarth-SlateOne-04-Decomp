@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "shardId": "ovl_p11_s5",
   "taskId": "HMBTN:0.2.1:T8",
-  "rewriteTier": "D4_FunctionalRewrite",
+  "rewriteTier": "D4_CleanSource",
   "compilerFlags": [
     "-Wall",
     "-Wextra",

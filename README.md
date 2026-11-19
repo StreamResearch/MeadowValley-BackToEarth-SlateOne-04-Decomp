@@ -6,9 +6,13 @@ Clean-room MIPS32 decompilation research, binary format specifications, and port
 
 ![Version](https://img.shields.io/badge/version-0.2.1--beta-blue?style=flat) ![License](https://img.shields.io/badge/license-MIT-green?style=flat) ![Python](https://img.shields.io/badge/python-3.12%2B-3776AB?style=flat) ![Architecture](https://img.shields.io/badge/arch-MIPS32%20(R3000A)-lightgrey?style=flat)
 
-**Decompilation Progress:** `▓▓▓▓▓▓▓▓░░` **80%** — Clean C rewrite complete (52 modules, 0 warnings); byte-exact matching next
+**Clean Source Progress:** 52 / 52 modules (100%, 0 compiler warnings) · **Byte-Exact Matching:** 0 / 3,828 functions (0%)
 
 </div>
+
+- [x] **Clean C Rewrite & Subsystem Parity** — All 3,828 indexed functions (52 logical modules) compile cleanly with zero warnings alongside 12 deterministic fixed-point GTE and simulation checks.
+- [ ] **Execution Parity Lockstep Traces** — Multi-scene frame-by-frame RAM lockstep against a verified PlayStation reference emulator.
+- [ ] **1:1 Byte-Exact Matching** — Instruction-exact matching against the original executable and 13 overlays (`0 / 3,828` functions).
 
 ---
 

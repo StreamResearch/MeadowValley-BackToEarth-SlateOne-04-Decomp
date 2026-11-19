@@ -9,8 +9,8 @@
       "path": "../Corpus/readable"
     },
     {
-      "name": "Tier 4 (D4_FunctionalRewrite) — Idiomatic Human C",
-      "path": "../Corpus/tiers/D4_FunctionalRewrite"
+      "name": "Tier 4 (D4_CleanSource) — Idiomatic Human C",
+      "path": "../Corpus/tiers/D4_CleanSource"
     },
     {
       "name": "Tier 3 (D3_Mapped) — 100% Mapped & Regex-Clean",

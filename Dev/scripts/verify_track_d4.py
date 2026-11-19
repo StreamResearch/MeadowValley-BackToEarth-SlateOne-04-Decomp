@@ -196,7 +196,8 @@ def run_checks(data_dir: Path | None, offline_synthetic: bool, zig_exe: Path | N
             _check("D4.corpus_media", False, f"MISSING_CORPUS_MEDIA: missing {readable_dir}", failures)
         else:
             c_files = sorted(readable_dir.rglob("*.c"))
-            tiers_ok = all((corpus_dir / "tiers" / t).is_dir() and any((corpus_dir / "tiers" / t).rglob("*.c")) for t in ("D1_Raw", "D2_Structured", "D3_Mapped", "D4_FunctionalRewrite"))
+            d4_ok = any((corpus_dir / "tiers" / d4).is_dir() and any((corpus_dir / "tiers" / d4).rglob("*.c")) for d4 in ("D4_CleanSource", "D4_FunctionalRewrite"))
+            tiers_ok = d4_ok and all((corpus_dir / "tiers" / t).is_dir() and any((corpus_dir / "tiers" / t).rglob("*.c")) for t in ("D1_Raw", "D2_Structured", "D3_Mapped"))
             _check("D4.c_files", len(c_files) == 52 and comp_cnt == 52 and tiers_ok, f"found={len(c_files)} compiled={comp_cnt} tiers={tiers_ok}", failures)
             _check_craftsmanship(readable_dir, failures)
             arch_rel = str(rep.get("archivePath") or rep.get("archiveFile") or "work/d4_build/libharvest_moon_btn_d4.a")

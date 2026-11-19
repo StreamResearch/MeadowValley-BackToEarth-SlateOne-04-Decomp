@@ -26,7 +26,7 @@ Overview of what this repository supports today. For upcoming work, see [ROADMAP
 - **Tests:** [test_hmbtn_parsers.py](Dev/scripts/tests/test_hmbtn_parsers.py)
 
 ### Clean C Rewrite & Host Parity
-- **What it does:** Materializes side-by-side decompilation snapshots (`D1_Raw` through `D4_FunctionalRewrite`), consolidates all 3,828 functions into 52 cohesive C modules compiled with `-Wall -Wextra -Wno-unused-parameter` (0 warnings), and runs 12 deterministic `Q12` GTE and simulation parity checks.
+- **What it does:** Materializes side-by-side decompilation snapshots (raw lifts through clean-source C), consolidates all 3,828 functions into 52 cohesive C modules compiled with `-Wall -Wextra -Wno-unused-parameter` (0 warnings), and runs 12 deterministic `Q12` GTE and simulation parity checks.
 - **Entry Points:** [materialize_decomp_tiers.py](Dev/scripts/materialize_decomp_tiers.py), [build_and_verify_d4.py](Dev/scripts/build_and_verify_d4.py), [hm_gte_cop2.h](Dev/scripts/d4_harness/hm_gte_cop2.h)
 - **Tests:** [verify_track_d4.py](Dev/scripts/verify_track_d4.py), [parity_sim_and_gte_tests.c](Dev/scripts/d4_harness/parity_sim_and_gte_tests.c)
 

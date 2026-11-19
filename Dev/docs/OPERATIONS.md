@@ -25,7 +25,7 @@ python -B Dev/scripts/verify_track_d4.py --offline-synthetic --data-dir "$env:TE
 # Export and self-validate tracked root MeadowValley-BackToEarth-SlateOne-04.decomp
 python -B Dev/scripts/export_decomp_bundle.py --verify-cleanroom
 ```
-- Emits ZIP root `module.decomp.json` (`moduleId: "meadowvalley-backtoearth-slateone-04"`, `engineId: "reStation"`, `compatibleEngineTrack: "0.2.x"`, `targetDecompTier: "D4"`, `goalDecompTier: "D4"`, `preloadRomDir: "data/rom"`, `recipeEntryPoint: "Dev/scripts/hmbtn_unpack.py"`) plus clean-room `Dev/schemas/` (incl. `d4_rewrites/*.json`) and `Dev/scripts/` (`68` entries; never `Corpus/`, `Archive/`, `Dev/docs/`, `.gpr`, `*.g.cs`, or `*.Generated.dll`).
+- Emits ZIP root `module.decomp.json` (`moduleId: "meadowvalley-backtoearth-slateone-04"`, `engineId: "reStation"`, `compatibleEngineTrack: "0.2.x"`, `targetDecompTier: "D4"`, `goalDecompTier: "D4"`, `preloadRomDir: "data/rom"`, `recipeEntryPoint: "Dev/scripts/hmbtn_unpack.py"`) plus clean-room `Dev/schemas/` (incl. `d4_rewrites/*.json`) and `Dev/scripts/` (`69` entries; never `Corpus/`, `Archive/`, `Dev/docs/`, `.gpr`, `*.g.cs`, or `*.Generated.dll`).
 
 ### 2.3 Live BYO-Media Unpack, `D4.craftsmanship`, Parsers & Universal `decomp_cli` Checks
 ```powershell
@@ -51,7 +51,17 @@ python -B "$env:RD_DECOMP_TOOLS\decomp_cli.py" verify --track HarvestMoonBackToN
 python -B "$env:RD_DECOMP_TOOLS\decomp_cli.py" verify --track HarvestMoonBackToNature-PlayStation --tier S4 --no-clangd
 python -B "$env:RD_DECOMP_TOOLS\decomp_cli.py" verify --track HarvestMoonBackToNature-PlayStation --no-clangd
 ```
-- `craftsmanship_d4_normalizer.py` also supports `--dry-run` to preview changes without touching `Corpus/readable/`, `--verify-clean` exits `0` only when all `52` logical `.c` modules and `9` headers carry zero Ghidra or strict `6`-tell decompiler artifacts, and `materialize_decomp_tiers.py --tier all --data-dir Corpus` syncs/preserves distinct `Corpus/tiers/{D1_Raw,D2_Structured,D3_Mapped,D4_FunctionalRewrite}/` trees without overwriting distinct `D3_Mapped` baselines.
+- `craftsmanship_d4_normalizer.py` also supports `--dry-run` to preview changes without touching `Corpus/readable/`, `--verify-clean` exits `0` only when all `52` logical `.c` modules and `9` headers carry zero Ghidra or strict `6`-tell decompiler artifacts, and `materialize_decomp_tiers.py --tier all --data-dir Corpus` syncs/preserves distinct `Corpus/tiers/{D1_Raw,D2_Structured,D3_Mapped,D4_CleanSource}/` trees without overwriting distinct `D3_Mapped` baselines.
+
+### 2.4 Clean-Room Release Staging & 10-Invariant Gate
+```powershell
+# Stage wrapped clean-room ZIP, standalone .decomp, SHA256SUMS.txt, and .7z mirrors + audit all 10 invariants
+python -B Dev/scripts/package_release.py --out-dir "$env:TEMP\hmbtn-release" --release-notes "<path-to-RELEASE_NOTES.md>" --log-dir Dev/logs
+
+# Audit an existing staged release mirror without rewriting files
+python -B Dev/scripts/package_release.py --out-dir "$env:TEMP\hmbtn-release" --verify-only
+```
+- Enforces SemVer lockstep (`active.state` == `research.manifest.json` == `decomp_recipe.json`), exact 7-file `Latest/` mirror layout, coded filenames (`SeriesMap.json`), matching `SHA256SUMS.txt`, root-doc parity, wrapped `.zip` with zero `AGENTS.md`/local-only folder leaks or byte-duplicates (exactly 1 `.decomp`), and identical `Latest.7z` / `v<Version>.7z`.
 
 ## 3. Workspace & `clangd` Inspection
 - Open [HarvestMoonBackToNature-PlayStation.code-workspace](../HarvestMoonBackToNature-PlayStation.code-workspace) in VS Code (`python.defaultInterpreterPath: "python"`, relative sibling `../../Personal/R&D/Dev/tools/decomp/decomp_cli.py` tasks).
