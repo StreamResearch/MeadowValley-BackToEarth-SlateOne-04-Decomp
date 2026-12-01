@@ -1,6 +1,6 @@
 # Roadmap
 
-Current baseline: **v0.2.1 (Beta)** | Active target: **v0.3.0** | See [CHANGELOG.md](CHANGELOG.md) for detailed release notes.
+Current baseline: **v0.2.1 (Beta)** | Active target: **v0.3.0** | See [CHANGELOG.md](../../CHANGELOG.md) for detailed release notes.
 
 ## Vision
 
@@ -28,10 +28,10 @@ flowchart LR
 
 ## Completed Milestones
 
-- [x] **v0.2.1 (2026-11-18):** Consolidated the C corpus into 52 warning-free modules, preserved all decompilation tiers, and added 12 fixed-point GTE and simulation parity tests. ([Notes](CHANGELOG.md#021---2026-11-18-beta))
-- [x] **v0.2.0 (2026-11-17):** Added clean-room `.decomp` bundle export, modular container decoders, format spec docs, and full public-repo scrubbing. ([Notes](CHANGELOG.md#020---2026-11-17-beta))
-- [x] **v0.1.0-hf.1 (2026-11-15):** Standardized the 3-folder research layout and decoupled verification scripts from legacy workspace paths. ([Notes](CHANGELOG.md#010-hf1---2026-11-15))
-- [x] **v0.1.0 (2026-11-14):** Established the standalone clean-room repository, disc unpacker, and initial C corpus. ([Notes](CHANGELOG.md#010---2026-11-14))
+- [x] **v0.2.1 (2026-11-18):** Consolidated the C corpus into 52 warning-free modules, preserved all decompilation tiers, and added 12 fixed-point GTE and simulation parity tests. ([Notes](../../CHANGELOG.md#021---2026-11-18-beta))
+- [x] **v0.2.0 (2026-11-17):** Added clean-room `.decomp` bundle export, modular container decoders, format spec docs, and full public-repo scrubbing. ([Notes](../../CHANGELOG.md#020---2026-11-17-beta))
+- [x] **v0.1.0-hf.1 (2026-11-15):** Standardized the 3-folder research layout and decoupled verification scripts from legacy workspace paths. ([Notes](../../CHANGELOG.md#010-hf1---2026-11-15))
+- [x] **v0.1.0 (2026-11-14):** Established the standalone clean-room repository, disc unpacker, and initial C corpus. ([Notes](../../CHANGELOG.md#010---2026-11-14))
 
 ## Icebox
 

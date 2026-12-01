@@ -85,10 +85,10 @@ python -B Dev/scripts/craftsmanship_d4_normalizer.py --verify-clean --data-dir "
 
 ## Documentation
 
-- [Features](FEATURES.md) — Current capabilities and module index
-- [Roadmap](ROADMAP.md) — Active goals and upcoming milestones
+- [Features](Dev/docs/FEATURES.md) — Current capabilities and module index
+- [Roadmap](Dev/docs/ROADMAP.md) — Active goals and upcoming milestones
 - [Changelog](CHANGELOG.md) — Release history
-- [Contributing](CONTRIBUTING.md) — How to report issues, run tests, and submit changes
+- [Contributing](.github/CONTRIBUTING.md) — How to report issues, run tests, and submit changes
 - [Architecture](Dev/docs/ARCHITECTURE.md) — Disc layout, dual-slot overlay topology, and domain map
 - [Specifications](Dev/docs/SPECIFICATIONS.md) — Binary formats and clean-room C types
 - [Findings](Dev/docs/FINDINGS.md) — Empirical notes on overlays, RNG, and fixed-point math
@@ -96,7 +96,7 @@ python -B Dev/scripts/craftsmanship_d4_normalizer.py --verify-clean --data-dir "
 
 ## License & Legal
 
-Distributed under the **MIT License** ([LICENSE](LICENSE)) for all clean-room Python tooling, JSON schemas, C headers, and documentation in this repository. See [SECURITY.md](SECURITY.md) for clean-room boundaries and vulnerability reporting.
+Distributed under the **MIT License** ([LICENSE](LICENSE)) for all clean-room Python tooling, JSON schemas, C headers, and documentation in this repository. See [SECURITY.md](.github/SECURITY.md) for clean-room boundaries and vulnerability reporting.
 
 **No Copyrighted Assets:** This repository contains zero game binaries, disc images, audio, textures, console BIOS files, or `.gpr` databases. You must supply your own legally obtained North American `SLUS-01115` disc copy.
 
