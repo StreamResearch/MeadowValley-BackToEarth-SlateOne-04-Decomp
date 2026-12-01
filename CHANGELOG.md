@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Updated `Dev/scripts/package_release.py` to resolve `Dev/docs/FEATURES.md` under the 4-file clean outer root standard (`15/15` unit tests passing).
+
 ### Changed
 - **Workspace Hygiene (`/clean` -- 2026-11-20)**: created version snapshot HarvestMoonBackToNature-PlayStation-v0.2.1-2026-11-20.7z.
 

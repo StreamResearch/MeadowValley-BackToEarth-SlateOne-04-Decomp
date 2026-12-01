@@ -39,6 +39,10 @@ def _sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def _doc_src(root: Path, name: str) -> Path:
+    return root / name if (root / name).is_file() else root / "Dev" / "docs" / name
+
+
 def _find_7z() -> Path | None:
     hit = shutil.which("7z") or str(Path(os.environ.get("ProgramFiles", "")) / "7-Zip" / "7z.exe")
     return Path(hit) if hit and Path(hit).is_file() else None
@@ -137,9 +141,7 @@ def _audit_zip_entries(zip_path: Path, latest_decomp: Path, repo_root: Path, met
         if dups := [p for p in by_hash.values() if len(p) > 1]:
             issues.append(f"zip_duplicate_payloads:{dups[:3]}")
         name_set = set(names)
-        for doc in _DOCS_SYNC:
-            if f"{wrap_prefix}{doc}" not in name_set or not (repo_root / doc).is_file() or zf.read(f"{wrap_prefix}{doc}") != (repo_root / doc).read_bytes():
-                issues.append(f"zip_doc_drift:{doc}")
+        issues.extend(f"zip_doc_drift:{d}" for d in _DOCS_SYNC if (rel_d := f"Dev/docs/{d}" if (repo_root / "Dev" / "docs" / d).is_file() else d) and (f"{wrap_prefix}{rel_d}" not in name_set or not _doc_src(repo_root, d).is_file() or zf.read(f"{wrap_prefix}{rel_d}") != _doc_src(repo_root, d).read_bytes()))
     return issues
 
 
@@ -187,7 +189,7 @@ def audit_release_stage(
             issues.append(f"sha256_entry_set_mismatch:{sorted(sum_map)}")
         issues.extend(f"sha256_digest_mismatch:{f}" for f, d in sum_map.items() if not (latest / f).is_file() or _sha((latest / f).read_bytes()) != d)
     issues.extend(f"uncoded_filename:{fn}" for fn in sorted({c.name for c in children} | set(sum_map) | {meta["packageFileName"], meta["zipName"]}) if any(t in fn.lower() for t in forbidden_name_tokens))
-    issues.extend(f"latest_doc_drift:{d}" for d in _DOCS_SYNC if not ((latest / d).is_file() and (root / d).is_file() and (latest / d).read_bytes() == (root / d).read_bytes()))
+    issues.extend(f"latest_doc_drift:{d}" for d in _DOCS_SYNC if not ((latest / d).is_file() and _doc_src(root, d).is_file() and (latest / d).read_bytes() == _doc_src(root, d).read_bytes()))
     decomp_path, zip_path = latest / meta["packageFileName"], latest / meta["zipName"]
     if decomp_path.is_file():
         issues.extend(f"decomp:{v}" for v in edb.validate_cleanroom_archive(decomp_path))
@@ -220,7 +222,7 @@ def package_release(
         shutil.rmtree(latest, ignore_errors=True)
         latest.mkdir(parents=True, exist_ok=True)
         for name in (*_DOCS_SYNC, meta["packageFileName"]):
-            shutil.copy2(root / name, latest / name)
+            shutil.copy2(_doc_src(root, name), latest / name)
         shutil.copy2(Path(release_notes_path).resolve(), latest / "RELEASE_NOTES.md") if release_notes_path else (latest / "RELEASE_NOTES.md").write_text(f"# {meta['title']} Decomp v{meta['version']} (Beta) Release Notes\n", encoding="utf-8", newline="\n")
         build_source_zip(root, latest / meta["zipName"], meta)
         sum_names = sorted((*_DOCS_SYNC, "RELEASE_NOTES.md", meta["packageFileName"], meta["zipName"]))
