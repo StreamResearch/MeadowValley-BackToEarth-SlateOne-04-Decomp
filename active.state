@@ -15,8 +15,8 @@
   "productionSubpath": null,
   "supersededBy": null,
   "tasklistDetailLevel": 3,
-  "openTaskCount": 3,
-  "completedTaskCount": 26,
+  "openTaskCount": 1,
+  "completedTaskCount": 28,
   "projectLead": "Stream",
   "openReportCount": 0,
   "isPublicRepo": true,
@@ -44,7 +44,7 @@
     "autoPostOnRelease": true,
     "postMode": "direct"
   },
-  "updatedAtUtc": "2026-12-03T04:23:42Z",
+  "updatedAtUtc": "2026-12-03T04:30:25Z",
   "projectRole": "research",
   "projectCluster": "Research Tracks",
   "requireCleanRoomCheckBeforePush": true
