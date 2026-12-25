@@ -60,19 +60,22 @@ int d4_read_file_head(const char *path, uint8_t *buf, size_t max_len, size_t *ou
 
 int main(int argc, char **argv) {
     const char *standalone_dir = NULL;
+    const char *trace_out = NULL;
     for (int i = 1; i + 1 < argc; i++) {
         if (strcmp(argv[i], "--standalone-dir") == 0) standalone_dir = argv[i + 1];
+        else if (strcmp(argv[i], "--trace-out") == 0) trace_out = argv[i + 1];
     }
     if (!standalone_dir) {
         fprintf(stderr, "missing --standalone-dir\n");
         return 2;
     }
 
-    D4ParityResult results[32];
+    D4ParityResult results[64];
     int total = 0;
-    total += d4_run_media_cd_tests(standalone_dir, results + total, 32 - total);
-    total += d4_run_core_sys_tests(results + total, 32 - total);
-    total += d4_run_sim_and_gte_tests(results + total, 32 - total);
+    total += d4_run_media_cd_tests(standalone_dir, results + total, 64 - total);
+    total += d4_run_core_sys_tests(results + total, 64 - total);
+    total += d4_run_sim_and_gte_tests(results + total, 64 - total);
+    total += d4_run_overlay_and_trace_tests(trace_out, results + total, 64 - total);
 
     int passed = 0;
     for (int i = 0; i < total; i++) passed += results[i].is_passed ? 1 : 0;

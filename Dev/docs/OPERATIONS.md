@@ -1,6 +1,6 @@
 # HarvestMoonBackToNature-PlayStation — Operations, Build, `.decomp` & Pre-Public Runbook
 
-**Version:** `0.2.1` (`2026-11-18`) · **Compiler:** `zig cc` (`ZIG_EXE` or `PATH`, `mipsel-freestanding-eabi`, `mips2`) · **Python:** `3.12+` (`python` on `PATH`)
+**Version:** `0.2.2` (`2026-12-08`) · **Compiler:** `zig cc` (`ZIG_EXE` or `PATH`, `mipsel-freestanding-eabi`, `mips2`) · **Python:** `3.12+` (`python` on `PATH`)
 
 ## 1. Prerequisites, Portability & Clean-Room BYO Media
 - **Required Toolchain:** `python` (`3.12+`, pure stdlib — zero external pip dependencies required for scripts/tests). Optional tools: `zig` (`ZIG_EXE` env -> `shutil.which("zig")` -> `%LOCALAPPDATA%` fallback), `clangd`, and `7z`.
@@ -18,6 +18,10 @@ python -B Dev/scripts/verify_stage0_stage1.py --offline-synthetic --log-dir Dev/
 python -B Dev/scripts/verify_stage2_stage3.py --offline-synthetic --log-dir Dev/logs
 python -B Dev/scripts/build_and_verify_d4.py --offline-synthetic --data-dir "$env:TEMP\hmbtn-d4" --log-dir Dev/logs
 python -B Dev/scripts/verify_track_d4.py --offline-synthetic --data-dir "$env:TEMP\hmbtn-d4" --log-dir Dev/logs
+python -B Dev/scripts/build_and_verify_d5.py --offline-synthetic --no-write-report
+python -B Dev/scripts/run_d4b_lockstep.py --offline-synthetic --out-dir "$env:TEMP\hmbtn-d4b"
+python -B Dev/scripts/verify_s5_archival.py --offline-synthetic --no-write-report
+python -B Dev/scripts/verify_track_d5.py --offline-synthetic --log-dir Dev/logs
 ```
 
 ### 2.2 Clean-Room `.decomp` Bundle Export (`reStation` `0.2.x`)
@@ -25,7 +29,7 @@ python -B Dev/scripts/verify_track_d4.py --offline-synthetic --data-dir "$env:TE
 # Export and self-validate tracked root MeadowValley-BackToEarth-SlateOne-04.decomp
 python -B Dev/scripts/export_decomp_bundle.py --verify-cleanroom
 ```
-- Emits ZIP root `module.decomp.json` (`moduleId: "meadowvalley-backtoearth-slateone-04"`, `engineId: "reStation"`, `compatibleEngineTrack: "0.2.x"`, `targetDecompTier: "D4"`, `goalDecompTier: "D4"`, `preloadRomDir: "data/rom"`, `recipeEntryPoint: "Dev/scripts/hmbtn_unpack.py"`) plus clean-room `Dev/schemas/` (incl. `d4_rewrites/*.json`) and `Dev/scripts/` (`69` entries; never `Corpus/`, `Archive/`, `Dev/docs/`, `.gpr`, `*.g.cs`, or `*.Generated.dll`).
+- Emits ZIP root `module.decomp.json` (`moduleId: "meadowvalley-backtoearth-slateone-04"`, `engineId: "reStation"`, `compatibleEngineTrack: "0.2.x"`, `targetDecompTier: "D5"`, `goalDecompTier: "D5"`, `preloadRomDir: "data/rom"`, `recipeEntryPoint: "Dev/scripts/hmbtn_unpack.py"`) plus clean-room `Dev/schemas/` (incl. `d4_rewrites/*.json`) and `Dev/scripts/` (never `Corpus/`, `Archive/`, `Dev/docs/`, `.gpr`, `*.g.cs`, or `*.Generated.dll`).
 
 ### 2.3 Live BYO-Media Unpack, `D4.craftsmanship`, Parsers & Universal `decomp_cli` Checks
 ```powershell
@@ -42,13 +46,17 @@ python -B Dev/scripts/hmbtn_save_diary.py --data-dir Corpus --log-dir Dev/logs
 python -B Dev/scripts/patch_ps1_reexport_and_compat.py --data-dir Corpus --log-dir Dev/logs
 python -B Dev/scripts/craftsmanship_d4_normalizer.py --verify-clean --data-dir Corpus --log-dir Dev/logs
 
-# Pass --data-dir Corpus to isolate build reports under Corpus/work/ (omit --data-dir to refresh Dev/schemas/d4_build_report.json)
-python -B Dev/scripts/build_and_verify_d4.py --data-dir Corpus --log-dir Dev/logs
-python -B Dev/scripts/verify_track_d4.py --data-dir Corpus --log-dir Dev/logs
+# Pass --data-dir Corpus to isolate build reports under Corpus/work/ (omit --data-dir to refresh Dev/schemas/*.json)
+python -B Dev/scripts/build_and_verify_d4.py --log-dir Dev/logs
+python -B Dev/scripts/verify_track_d4.py --log-dir Dev/logs
+python -B Dev/scripts/build_and_verify_d5.py --log-dir Dev/logs
+python -B Dev/scripts/run_d4b_lockstep.py --log-dir Dev/logs
+python -B Dev/scripts/verify_s5_archival.py --log-dir Dev/logs
+python -B Dev/scripts/verify_track_d5.py --log-dir Dev/logs
 
-# Universal R&D decomp_cli gates (D4, S4, and default R1/R2 resolution)
-python -B "$env:RD_DECOMP_TOOLS\decomp_cli.py" verify --track HarvestMoonBackToNature-PlayStation --tier D4
-python -B "$env:RD_DECOMP_TOOLS\decomp_cli.py" verify --track HarvestMoonBackToNature-PlayStation --tier S4 --no-clangd
+# Universal R&D decomp_cli gates (D5, S5, and default resolution)
+python -B "$env:RD_DECOMP_TOOLS\decomp_cli.py" verify --track HarvestMoonBackToNature-PlayStation --tier D5
+python -B "$env:RD_DECOMP_TOOLS\decomp_cli.py" verify --track HarvestMoonBackToNature-PlayStation --tier S5 --no-clangd
 python -B "$env:RD_DECOMP_TOOLS\decomp_cli.py" verify --track HarvestMoonBackToNature-PlayStation --no-clangd
 ```
 - `craftsmanship_d4_normalizer.py` also supports `--dry-run` to preview changes without touching `Corpus/readable/`, `--verify-clean` exits `0` only when all `52` logical `.c` modules and `9` headers carry zero Ghidra or strict `6`-tell decompiler artifacts, and `materialize_decomp_tiers.py --tier all --data-dir Corpus` syncs/preserves distinct `Corpus/tiers/{D1_Raw,D2_Structured,D3_Mapped,D4_CleanSource}/` trees without overwriting distinct `D3_Mapped` baselines.
@@ -74,7 +82,7 @@ python -B Dev/scripts/package_release.py --out-dir "$env:TEMP\hmbtn-release" --v
 
 1. **Clean-Room `.7z` Backup (Always Exclude `Corpus/`, `Dev/data/`, `Archive/`, `.git/`):**
    ```powershell
-   7z a -t7z -mx=9 "Archive\HarvestMoonBackToNature-PlayStation-v0.2.1-src.7z" ".\*" "-xr!Corpus" "-xr!Corpus\*" "-xr!Dev\data\*" "-xr!Archive\*" "-xr!.git\*" "-xr!__pycache__\*"
+   7z a -t7z -mx=9 "Archive\HarvestMoonBackToNature-PlayStation-v0.2.2-src.7z" ".\*" "-xr!Corpus" "-xr!Corpus\*" "-xr!Dev\data\*" "-xr!Archive\*" "-xr!.git\*" "-xr!__pycache__\*"
    ```
 2. **Pre-Rewrite Backup Bundle & Zero-Leak Sweep:**
    ```powershell

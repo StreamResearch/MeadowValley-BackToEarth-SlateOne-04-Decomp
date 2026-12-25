@@ -1,10 +1,15 @@
 {
   "schemaVersion": 2,
   "gameId": "harvest-moon-btn",
-  "generatedAtUtc": "2026-11-18T07:14:24.676Z",
-  "verifiedAtUtc": "2026-11-18T07:14:24.676Z",
+  "generatedAtUtc": "2026-12-08T11:00:42.718Z",
+  "verifiedAtUtc": "2026-12-08T11:00:42.718Z",
   "zigTarget": "mipsel-freestanding-eabi",
   "zigCpu": "mips2",
+  "compilerFlags": [
+    "-Wall",
+    "-Wextra",
+    "-Wno-unused-parameter"
+  ],
   "readableFiles": 52,
   "compiledFileCount": 52,
   "compiledFiles": 52,
@@ -17,10 +22,10 @@
   "craftsmanshipTellCount": 0,
   "compilerErrors": 0,
   "compilerWarnings": 0,
-  "parityTarget": "x86-windows-gnu",
-  "assertionsPassedCount": 12,
-  "assertionsTotalCount": 12,
-  "parityTestsPassed": 12,
+  "parityTarget": "x86-linux-musl",
+  "assertionsPassedCount": 22,
+  "assertionsTotalCount": 22,
+  "parityTestsPassed": 22,
   "parityPassed": true,
   "isPassed": true,
   "parityResults": [
@@ -70,6 +75,46 @@
     },
     {
       "name": "save_diary_3tier_xor_parity",
+      "isPassed": true
+    },
+    {
+      "name": "gte_rtpt_and_avsz4_q12_parity",
+      "isPassed": true
+    },
+    {
+      "name": "gte_clut_lerp_and_vec3_parity",
+      "isPassed": true
+    },
+    {
+      "name": "sprite_0x0e_frame_progression",
+      "isPassed": true
+    },
+    {
+      "name": "p11_seed_bag_and_axis_sign_parity",
+      "isPassed": true
+    },
+    {
+      "name": "p11_npc_affection_daily_step",
+      "isPassed": true
+    },
+    {
+      "name": "ovl15_diary_calendar_clock_pack",
+      "isPassed": true
+    },
+    {
+      "name": "trace_scene_1_day1_ranch_intro",
+      "isPassed": true
+    },
+    {
+      "name": "trace_scene_2_town_festival",
+      "isPassed": true
+    },
+    {
+      "name": "trace_scene_3_crop_growth",
+      "isPassed": true
+    },
+    {
+      "name": "trace_scene_4_diary_save_load",
       "isPassed": true
     }
   ]

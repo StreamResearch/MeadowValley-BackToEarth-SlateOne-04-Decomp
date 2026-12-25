@@ -9,15 +9,22 @@
   "pipelineFamily": "native_ghidra_c",
   "serialOrHash": "SLUS-01115",
   "abiProfile": "ps1-psyq-mipsel",
-  "currentDecompTier": "D4",
-  "goalDecompTier": "D4",
-  "d4ParityTier": "D4a",
-  "currentRecompTier": "R2",
+  "currentDecompTier": "D2",
+  "goalDecompTier": "D5",
+  "d4ParityTier": "none",
+  "preservedTiers": [
+    "D1_Raw",
+    "D2_Structured",
+    "D3_Mapped",
+    "D4_CleanSource",
+    "D5_ByteExact"
+  ],
+  "currentRecompTier": "R0",
   "goalRecompTier": "R3",
   "currentPortTier": "none",
   "goalPortTier": "none",
   "workspaceFile": "HarvestMoonBackToNature-PlayStation.code-workspace",
-  "recompProjectPath": "../../Personal/HMBackToNature-Recomp",
+  "recompProjectPath": "../../../Personal/Recomps/HMBackToNature-Recomp",
   "portProjectPath": null,
   "isHumanPlaytestSignedOff": false,
   "deferredStandalonePath": "../Corpus/standalone",
@@ -121,25 +128,24 @@
       "verifiedAtUtc": "2026-11-13T09:06:41Z"
     },
     "D3": {
-      "passed": true,
-      "verifiedAtUtc": "2026-11-13T09:06:41Z"
+      "passed": false,
+      "verifiedAtUtc": null
     },
     "D4": {
-      "passed": true,
-      "verifiedAtUtc": "2026-11-18T07:14:24.676Z",
-      "report": "schemas/d4_build_report.json"
+      "passed": false,
+      "verifiedAtUtc": null
     },
     "R0": {
       "passed": true,
       "verifiedAtUtc": "2026-11-14T00:40:01.019Z"
     },
     "R1": {
-      "passed": true,
-      "verifiedAtUtc": "2026-11-14T00:40:01.019Z"
+      "passed": false,
+      "verifiedAtUtc": null
     },
     "R2": {
-      "passed": true,
-      "verifiedAtUtc": "2026-11-14T21:58:59.410Z"
+      "passed": false,
+      "verifiedAtUtc": null
     },
     "R3": {
       "passed": false,
@@ -155,7 +161,9 @@
     },
     "D5": {
       "passed": false,
-      "verifiedAtUtc": null
+      "verifiedAtUtc": null,
+      "report": "schemas/d5_byte_match.json",
+      "note": "14/14 binaries byte-exact SHA-256 via .asm rebuild; fails D5 symbolic ASM cleanliness (3,091 FUN_/func_/D_ tells) and D4 prerequisites."
     },
     "S0": {
       "passed": true,
@@ -174,8 +182,8 @@
       "verifiedAtUtc": "2026-11-14T00:34:46.211Z"
     },
     "S4": {
-      "passed": true,
-      "verifiedAtUtc": "2026-11-18T06:34:00.000Z"
+      "passed": false,
+      "verifiedAtUtc": null
     },
     "S5": {
       "passed": false,
@@ -206,18 +214,19 @@
       "verifiedAtUtc": null
     }
   },
-  "updatedAtUtc": "2026-11-18T22:00:00.000Z",
+  "updatedAtUtc": "2026-12-21T09:07:00Z",
   "manifestType": "research-repo",
   "researchAxis": "decomp",
-  "currentStudyTier": "S4",
+  "currentStudyTier": "S3",
   "goalStudyTier": "S5",
   "downstreamProjects": [
-    "../../Personal/HMBackToNature-Recomp"
+    "../../../Personal/Recomps/HMBackToNature-Recomp"
   ],
   "upstreamResearchPath": null,
   "$schema": "https://schemas.local/manifest.v2.json",
   "appId": "harvest-moon-btn",
-  "version": "0.2.1",
+  "versioningPolicy": "rolling-dated",
+  "version": null,
   "researchId": "harvest-moon-back-to-nature-play-station",
   "graduatedFromPath": "R&D/decomps/ps1/harvest-moon-btn",
   "corpusRoot": "Corpus"

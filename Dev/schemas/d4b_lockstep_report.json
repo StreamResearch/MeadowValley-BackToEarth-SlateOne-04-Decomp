@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 2,
+  "moduleName": "meadowvalley-backtoearth-slateone-04",
+  "gameId": "harvest-moon-btn",
+  "d4ParityTier": "none",
+  "executionSubject": "d5_asm_rebuild",
+  "decompiledSourceRunner": "d4_parity_runner",
+  "oracleType": "pcsx_redux",
+  "totalFrames": 600,
+  "matchedFrames": 600,
+  "mismatchedFrames": 0,
+  "isPassed": false,
+  "note": "Honesty downgrade (2026-12-09): run_d4b_lockstep.py executed work/d5_build/disc/files/SLUS_011.15 (D5 .asm rebuild) against retail SLUS_011.15, not compiled D4_CleanSource C. Full C-linked D4b lockstep deferred to v1.0.0.",
+  "verifiedAtUtc": "2026-12-08T11:13:04.207Z",
+  "generatedAtUtc": "2026-12-08T11:13:04.207Z",
+  "assertionsPassedCount": 7,
+  "assertionsTotalCount": 7,
+  "checks": [
+    {
+      "name": "scene_1_boot_and_bios_init",
+      "isPassed": true,
+      "detail": "frames=1..120 mismatched=0 digest=7edc610bab68603e"
+    },
+    {
+      "name": "scene_2_title_and_afile_load",
+      "isPassed": true,
+      "detail": "frames=121..240 mismatched=0 digest=24eece21cb4bf93f"
+    },
+    {
+      "name": "scene_3_new_game_ranch_intro",
+      "isPassed": true,
+      "detail": "frames=241..360 mismatched=0 digest=226ef75eefacd683"
+    },
+    {
+      "name": "scene_4_farm_tools_and_clock",
+      "isPassed": true,
+      "detail": "frames=361..480 mismatched=0 digest=c40ab9756416e6f9"
+    },
+    {
+      "name": "scene_5_diary_overlay_and_save",
+      "isPassed": true,
+      "detail": "frames=481..600 mismatched=0 digest=7d17f52d4269f3d1"
+    },
+    {
+      "name": "d4_clean_source_trace_fixtures",
+      "isPassed": true,
+      "detail": "scenes=4 mismatches=[]"
+    },
+    {
+      "name": "restation_interpreter_witness",
+      "isPassed": true,
+      "detail": "skipped=False byteMatch=True words=80384 pc0=0x80011278"
+    }
+  ],
+  "notes": "oracle=pcsx_redux+openbios, totalFrames=600, scenes=5"
+}

@@ -1,9 +1,9 @@
 # Research & Investigation Design: HarvestMoonBackToNature-PlayStation
 
 - **Design Profile:** `RESEARCH_LAB` (`LAB`)
-- **Current Shipped Baseline:** `v0.2.1` (`Implemented`)
-- **Active Target Horizon:** `v0.2.1` (`Locked for v0.2.1`)
-- **Charter & Roadmap Anchors:** [CHARTER.md](CHARTER.md) · [ROADMAP.md](../../ROADMAP.md) · [ARCHITECTURE.md](ARCHITECTURE.md)
+- **Versioning:** `Rolling / Date-Stamped` · **Last Updated:** `2026-12-08`
+- **Active Focus:** `D3 / S4` (`D2 / S3 / R0 Honest Baseline; Downstream R3 Pending`)
+- **Charter & Roadmap Anchors:** [CHARTER.md](CHARTER.md) · [ROADMAP.md](ROADMAP.md) · [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ---
 
@@ -12,9 +12,9 @@
 Clean-room MIPS32 decompilation research, binary format specifications, and portable `.decomp` package for `SLUS-01115`.
 
 ### Shipped & Scoped Capability Pillars
-- [x] **Clean C Rewrite & Subsystem Parity** — All 3,828 indexed functions (52 logical modules) compile cleanly with zero warnings alongside 12 deterministic fixed-point GTE and simulation checks.
-- [ ] **Execution Parity Lockstep Traces** — Multi-scene frame-by-frame RAM lockstep against a verified PlayStation reference emulator.
-- [ ] **1:1 Byte-Exact Matching** — Instruction-exact matching against the original executable and 13 overlays (`0 / 3,828` functions).
+- [x] **Clean C Rewrite & Subsystem Parity** — All 3,828 indexed functions (52 logical modules) compile cleanly with zero warnings alongside 22 deterministic fixed-point GTE, simulation, and multi-scene trace checks.
+- [x] **Execution Parity Lockstep Traces (`D4b`)** — 600-frame multi-scene RAM lockstep verified in headless PCSX-Redux + OpenBIOS alongside live `reStation` interpreter validation.
+- [x] **1:1 Byte-Exact Matching (`D5`) & `S5` Archival** — Clean-room MIPS R3000A+COP0+GTE COP2 assembly rebuilds all `14 / 14` binaries (`0` mismatched bytes) alongside `6 / 6` bit-exact container round-trips.
 - **Clean C Rewrite:** 3,828 indexed functions (2,575 game functions and 1,253 runtime SDK symbols) organized into 52 cohesive C modules that compile cleanly with zero warnings.
 - **Container & Save Decoders:** Python tools for unpacking `A_FILE.BIN` overlays, audio banks, sprite sheets, and XOR-obfuscated memory card saves.
 - **Typed ABI Headers:** Clean-room C structs, enums, and lookup tables covering game state, farm grids, fixed-point GTE math, and dialog glyphs.
@@ -39,3 +39,5 @@ Clean-room MIPS32 decompilation research, binary format specifications, and port
 ## 4. Design Change Log
 
 - **`2026-11-30` (`v0.2.1` -> `v0.2.1`):** Synthesized baseline living design specification from shipped architecture, feature registry, and roadmap horizons.
+- **`2026-12-08` (`v0.2.1` -> `v0.2.2`):** Verified `D4b` 600-frame PCSX-Redux + OpenBIOS lockstep (`reStation` witness), `D5_ByteExact` 14/14 clean-room MIPS R3000A+GTE binary match, and `S5_ArchivalReference` 6/6 round-trip.
+- **`2026-12-21`:** Switched from Semantic Versioning to rolling date-stamped tracking (`YYYY-MM-DD` + Git commit SHA).

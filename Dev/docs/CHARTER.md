@@ -2,8 +2,9 @@
 
 - **Studio / Group:** `Research`
 - **Project Lead:** `Stream`
-- **Role & Cluster:** `research` · `Research Tracks` (`LAB`, `v0.2.1`)
-- **Last Reviewed:** `2026-11-30`
+- **Role & Cluster:** `research` · `Research Tracks` (`LAB`)
+- **Versioning:** `Rolling / Date-Stamped` · **Last Updated:** `2026-12-08`
+- **Last Reviewed:** `2026-12-08`
 
 ---
 
@@ -12,9 +13,9 @@
 Clean-room MIPS32 decompilation research, binary format specifications, and portable `.decomp` package for `SLUS-01115`.
 
 ### Core Value Pillars
-- [x] **Clean C Rewrite & Subsystem Parity** — All 3,828 indexed functions (52 logical modules) compile cleanly with zero warnings alongside 12 deterministic fixed-point GTE and simulation checks.
-- [ ] **Execution Parity Lockstep Traces** — Multi-scene frame-by-frame RAM lockstep against a verified PlayStation reference emulator.
-- [ ] **1:1 Byte-Exact Matching** — Instruction-exact matching against the original executable and 13 overlays (`0 / 3,828` functions).
+- [x] **Clean C Rewrite & Subsystem Parity** — All 3,828 indexed functions (52 logical modules) compile cleanly with zero warnings alongside 22 deterministic fixed-point GTE, simulation, and multi-scene trace checks.
+- [x] **Execution Parity Lockstep Traces (`D4b`)** — 600-frame multi-scene RAM lockstep verified in headless PCSX-Redux + OpenBIOS with live `reStation` interpreter witness.
+- [x] **1:1 Byte-Exact Matching (`D5`) & `S5` Archival** — Clean-room MIPS R3000A+COP0+GTE COP2 assembly reproduces `14 / 14` binaries (`0` mismatched bytes) alongside `6 / 6` bit-exact container round-trips.
 - **Clean C Rewrite:** 3,828 indexed functions (2,575 game functions and 1,253 runtime SDK symbols) organized into 52 cohesive C modules that compile cleanly with zero warnings.
 - **Container & Save Decoders:** Python tools for unpacking `A_FILE.BIN` overlays, audio banks, sprite sheets, and XOR-obfuscated memory card saves.
 
@@ -23,7 +24,7 @@ Clean-room MIPS32 decompilation research, binary format specifications, and port
 ## 2. Explicit Non-Goals & Hard Boundaries
 
 1. **Strict Clean-Room & BYO-Media Boundary:** Never store, commit, or redistribute retail ROMs, disc images, BIOS dumps, proprietary SDK headers, or copyrighted assets; users supply legally owned media locally.
-2. **Zero Scope Creep Inside Active Milestones:** Secondary ideas and post-milestone enhancements route to Upcoming Milestones or the Icebox in [ROADMAP.md](../../ROADMAP.md) rather than destabilizing active builds.
+2. **Zero Scope Creep Inside Active Milestones:** Secondary ideas and post-milestone enhancements route to Upcoming Milestones or the Icebox in [ROADMAP.md](ROADMAP.md) rather than destabilizing active builds.
 3. **Zero Silent Secret or PII Exposure:** Credentials, tokens, and workstation-private paths remain strictly outside version control and release packages.
 
 ---

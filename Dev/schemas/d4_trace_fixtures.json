@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "gameId": "harvest-moon-btn",
+  "generatedAtUtc": "2026-12-08T10:40:00Z",
+  "totalScenes": 4,
+  "framesPerScene": 8,
+  "scenes": [
+    {
+      "sceneId": "day1_ranch_intro",
+      "seedHex": "0x13572468",
+      "season": 0,
+      "day": 2,
+      "hour": 6,
+      "frameCount": 8,
+      "expectedDigest": "0x59799256",
+      "expectedFinalPrng": "0xb9d81880",
+      "expectedFinalClock": "0x00091846"
+    },
+    {
+      "sceneId": "town_festival",
+      "seedHex": "0x24681357",
+      "season": 0,
+      "day": 8,
+      "hour": 10,
+      "frameCount": 8,
+      "expectedDigest": "0xa0e9340f",
+      "expectedFinalPrng": "0x327c164f",
+      "expectedFinalClock": "0x0020a846"
+    },
+    {
+      "sceneId": "crop_growth",
+      "seedHex": "0x9abcdef0",
+      "season": 1,
+      "day": 12,
+      "hour": 7,
+      "frameCount": 8,
+      "expectedDigest": "0x3321c3ab",
+      "expectedFinalPrng": "0xcad99c08",
+      "expectedFinalClock": "0x01329c46"
+    },
+    {
+      "sceneId": "diary_save_load",
+      "seedHex": "0xcafebabe",
+      "season": 2,
+      "day": 21,
+      "hour": 21,
+      "frameCount": 8,
+      "expectedDigest": "0x46e7b403",
+      "expectedFinalPrng": "0xb4a56396",
+      "expectedFinalClock": "0x02545446"
+    }
+  ]
+}

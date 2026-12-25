@@ -2,7 +2,7 @@
   "folders": [
     {
       "name": "0. HMBackToNature-Recomp — Native Recomp (Dev)",
-      "path": "../../../Personal/HMBackToNature-Recomp/Dev"
+      "path": "../../../../Personal/Recomps/HMBackToNature-Recomp/Dev"
     },
     {
       "name": "1. Harvest Moon: Back to Nature — Readable C (SLUS-01115)",
@@ -68,7 +68,7 @@
         "command": "python",
         "args": [
           "-B",
-          "../../Personal/R&D/Dev/tools/decomp/decomp_cli.py",
+          "../../../Personal/R&D/Dev/tools/decomp/decomp_cli.py",
           "verify",
           "--track",
           "."
@@ -92,7 +92,7 @@
         "command": "python",
         "args": [
           "-B",
-          "../../Personal/R&D/Dev/tools/decomp/decomp_cli.py",
+          "../../../Personal/R&D/Dev/tools/decomp/decomp_cli.py",
           "index",
           "--track",
           "."
@@ -116,7 +116,7 @@
         "command": "python",
         "args": [
           "-B",
-          "../../Personal/R&D/Dev/tools/decomp/decomp_cli.py",
+          "../../../Personal/R&D/Dev/tools/decomp/decomp_cli.py",
           "bundle",
           "--track",
           "."
@@ -140,7 +140,7 @@
         "command": "python",
         "args": [
           "-B",
-          "../../Personal/R&D/Dev/tools/decomp/decomp_cli.py",
+          "../../../Personal/R&D/Dev/tools/decomp/decomp_cli.py",
           "assemble",
           "--track",
           "."
@@ -164,7 +164,7 @@
         "command": "python",
         "args": [
           "-B",
-          "../../Personal/R&D/Dev/tools/decomp/decomp_cli.py",
+          "../../../Personal/R&D/Dev/tools/decomp/decomp_cli.py",
           "workspace",
           "--track",
           "."

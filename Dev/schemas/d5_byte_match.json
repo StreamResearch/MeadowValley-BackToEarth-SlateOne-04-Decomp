@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 2,
+  "gameId": "harvest-moon-btn",
+  "generatedAtUtc": "2026-12-08T11:12:28.298Z",
+  "isPassed": true,
+  "isVerified": true,
+  "matchedBinaryCount": 14,
+  "totalBinaryCount": 14,
+  "mismatchedBytes": 0,
+  "buildProvenance": {
+    "assembler": "mips_r3000a_d5",
+    "compiler": "zig-cc",
+    "pipeline": "cleanroom-symbolic-mips-r3000a-gte"
+  },
+  "assembledInstructionCount": 202601,
+  "decodedInstructionWords": 202601,
+  "dataFallbackWords": 0,
+  "staticDataWords": 23522,
+  "binaries": [
+    {
+      "relativePath": "disc/files/SLUS_011.15",
+      "fileSizeBytes": 323584,
+      "sha256Hex": "34e3b35dcd3fb1cd9a7d4813b8a9ef987915826e3d436f1908ecbe2d4fdf1444",
+      "mismatchedBytes": 0,
+      "assembledInstructionCount": 56862
+    },
+    {
+      "relativePath": "overlays/OVL_part08_id04.EXE",
+      "fileSizeBytes": 692224,
+      "sha256Hex": "61a3f69b54b3e044fbc7e57767df30122048fcea3fd300be5fde18922ca18f6e",
+      "mismatchedBytes": 0,
+      "assembledInstructionCount": 315
+    },
+    {
+      "relativePath": "overlays/OVL_part10_id05.EXE",
+      "fileSizeBytes": 706560,
+      "sha256Hex": "a23140a2d985b5feaa505620bc0a524029f3a4f2014c9fd1cb7ec212fb413faa",
+      "mismatchedBytes": 0,
+      "assembledInstructionCount": 3016
+    },
+    {
+      "relativePath": "overlays/OVL_part11_id06.EXE",
+      "fileSizeBytes": 1173504,
+      "sha256Hex": "0854680f839c35d59efa82b52eb2a0b43699aa0a41b9cbb21926e01cc911d8b8",
+      "mismatchedBytes": 0,
+      "assembledInstructionCount": 104147
+    },
+    {
+      "relativePath": "overlays/OVL_part15_id10.EXE",
+      "fileSizeBytes": 1271808,
+      "sha256Hex": "c612e9a24a91bc83fbb6b1f61ad5ee6b37427574461558948319fdefb4bb8f8d",
+      "mismatchedBytes": 0,
+      "assembledInstructionCount": 9482
+    },
+    {
+      "relativePath": "overlays/OVL_part17_id07.EXE",
+      "fileSizeBytes": 716800,
+      "sha256Hex": "7e7887cd1f805ec1b8de29a824d5a99576242b41f558906f8af8100f7b2ef134",
+      "mismatchedBytes": 0,
+      "assembledInstructionCount": 3463
+    },
+    {
+      "relativePath": "overlays/OVL_part19_id08.EXE",
+      "fileSizeBytes": 722944,
+      "sha256Hex": "e13011eaa3332a91213690b03f77f817785d75fed77bbe18448ead362f28a1b5",
+      "mismatchedBytes": 0,
+      "assembledInstructionCount": 4007
+    },
+    {
+      "relativePath": "overlays/OVL_part21_id09.EXE",
+      "fileSizeBytes": 727040,
+      "sha256Hex": "f883b625254ddf457fec61225736b3651e5ca938f5da71f20d9c711445f603c2",
+      "mismatchedBytes": 0,
+      "assembledInstructionCount": 3858
+    },
+    {
+      "relativePath": "overlays/OVL_part23_id0a.EXE",
+      "fileSizeBytes": 724992,
+      "sha256Hex": "9a635f8b0c1227cb6a37ee1a034a6eb8cb408144a79b70794b230cd7e71e3b53",
+      "mismatchedBytes": 0,
+      "assembledInstructionCount": 3695
+    },
+    {
+      "relativePath": "overlays/OVL_part25_id0b.EXE",
+      "fileSizeBytes": 724992,
+      "sha256Hex": "59f3f488e74a65eeb15d764667898f9b9ea75b9ff0f14f04329d9201bcb934f6",
+      "mismatchedBytes": 0,
+      "assembledInstructionCount": 3875
+    },
+    {
+      "relativePath": "overlays/OVL_part27_id0c.EXE",
+      "fileSizeBytes": 747520,
+      "sha256Hex": "5bb2eee769b9060dea608b121f9f8f9fa01c258caa8baca5386e5f42ecd76556",
+      "mismatchedBytes": 0,
+      "assembledInstructionCount": 2909
+    },
+    {
+      "relativePath": "overlays/OVL_part28_id0d.EXE",
+      "fileSizeBytes": 702464,
+      "sha256Hex": "beedb4afc2fa13232d9fa80151e48276491c519d2b3435d0df12b179df133e62",
+      "mismatchedBytes": 0,
+      "assembledInstructionCount": 1362
+    },
+    {
+      "relativePath": "overlays/OVL_part30_id0f.EXE",
+      "fileSizeBytes": 1202176,
+      "sha256Hex": "448e26fcc3f15fe5f3c1c799fc93c51e6935799e68ad854879f243688bfdd789",
+      "mismatchedBytes": 0,
+      "assembledInstructionCount": 5089
+    },
+    {
+      "relativePath": "overlays/OVL_part31_id0e.EXE",
+      "fileSizeBytes": 694272,
+      "sha256Hex": "7cad6e8cf731cc5cf3f8720a324124932066dbb1b4d310f3dd657a46854cbdc9",
+      "mismatchedBytes": 0,
+      "assembledInstructionCount": 521
+    }
+  ]
+}

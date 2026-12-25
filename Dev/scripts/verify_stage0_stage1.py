@@ -21,7 +21,7 @@ DEV_DIR = REPO_ROOT / "Dev"
 SCHEMAS = DEV_DIR / "schemas"
 SCRIPTS = DEV_DIR / "scripts"
 DOCS = DEV_DIR / "docs"
-ROADMAP_DOC = REPO_ROOT / "ROADMAP.md"
+ROADMAP_DOC = (REPO_ROOT / "ROADMAP.md") if (REPO_ROOT / "ROADMAP.md").is_file() else (DOCS / "ROADMAP.md")
 BANNED_INTEGRITY_KEYS = frozenset({"platform", "project", "serial", "schema_version", "moved_from"})
 
 

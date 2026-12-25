@@ -4,15 +4,17 @@
 
 Clean-room MIPS32 decompilation research, binary format specifications, and portable `.decomp` package for `SLUS-01115`.
 
-![Version](https://img.shields.io/badge/version-0.2.1--beta-blue?style=flat) ![License](https://img.shields.io/badge/license-MIT-green?style=flat) ![Python](https://img.shields.io/badge/python-3.12%2B-3776AB?style=flat) ![Architecture](https://img.shields.io/badge/arch-MIPS32%20(R3000A)-lightgrey?style=flat)
+![Versioning](https://img.shields.io/badge/versioning-rolling%20%2F%20date--stamped-blue?style=flat) ![License](https://img.shields.io/badge/license-MIT-green?style=flat) ![Python](https://img.shields.io/badge/python-3.12%2B-3776AB?style=flat) ![Architecture](https://img.shields.io/badge/arch-MIPS32%20(R3000A)-lightgrey?style=flat)
 
-**Clean Source Progress:** 52 / 52 modules (100%, 0 compiler warnings) · **Byte-Exact Matching:** 0 / 3,828 functions (0%)
+**Versioning:** Rolling / Date-Stamped · **Last Updated:** 2026-12-08 · **Active Focus:** `D3 / S4`
+
+**Clean Source Progress:** 52 / 52 modules (100%, 0 compiler warnings) · **D4b Lockstep:** 600 / 600 frames · **D5 Byte-Exact:** 14 / 14 binaries (100%, 0 mismatched bytes)
 
 </div>
 
-- [x] **Clean C Rewrite & Subsystem Parity** — All 3,828 indexed functions (52 logical modules) compile cleanly with zero warnings alongside 12 deterministic fixed-point GTE and simulation checks.
-- [ ] **Execution Parity Lockstep Traces** — Multi-scene frame-by-frame RAM lockstep against a verified PlayStation reference emulator.
-- [ ] **1:1 Byte-Exact Matching** — Instruction-exact matching against the original executable and 13 overlays (`0 / 3,828` functions).
+- [x] **Clean C Rewrite & Subsystem Parity** — All 3,828 indexed functions (52 logical modules) compile cleanly with zero warnings alongside 22 deterministic fixed-point GTE, simulation, and multi-scene trace checks.
+- [x] **Execution Parity Lockstep Traces** — 600-frame multi-scene RAM lockstep verified in headless PCSX-Redux + OpenBIOS with live `reStation` interpreter witness.
+- [x] **1:1 Byte-Exact Matching** — Clean-room MIPS R3000A + COP0 + GTE COP2 assembly rebuilds all `14 / 14` binaries (`SLUS_011.15` + 13 overlays, 202,601 instructions, `0` mismatched bytes) alongside `6 / 6` bit-exact `S5` container round-trips.
 
 ---
 
@@ -66,6 +68,10 @@ python -B Dev/scripts/verify_stage0_stage1.py --offline-synthetic --log-dir Dev/
 python -B Dev/scripts/verify_stage2_stage3.py --offline-synthetic --log-dir Dev/logs
 python -B Dev/scripts/build_and_verify_d4.py --offline-synthetic --data-dir "$env:TEMP\hmbtn-d4" --log-dir Dev/logs
 python -B Dev/scripts/verify_track_d4.py --offline-synthetic --log-dir Dev/logs
+python -B Dev/scripts/build_and_verify_d5.py --offline-synthetic --no-write-report
+python -B Dev/scripts/run_d4b_lockstep.py --offline-synthetic --out-dir "$env:TEMP\hmbtn-d4b"
+python -B Dev/scripts/verify_s5_archival.py --offline-synthetic --no-write-report
+python -B Dev/scripts/verify_track_d5.py --offline-synthetic --log-dir Dev/logs
 
 # Export and validate the clean-room .decomp package
 python -B Dev/scripts/export_decomp_bundle.py --verify-cleanroom

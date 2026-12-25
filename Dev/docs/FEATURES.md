@@ -2,16 +2,20 @@
 
 Overview of what this repository supports today. For upcoming work, see [ROADMAP.md](ROADMAP.md).
 
+**Versioning:** Rolling / Date-Stamped · **Last Updated:** `2026-12-08`
+
 ## Feature Summary
 
-| Feature | Status | Since | Primary Code | What It Does |
+| Feature | Status | Date Added | Primary Code | What It Does |
 | :--- | :--- | :--- | :--- | :--- |
-| **Disc Integrity & Unpacker** | `Live` | `v0.1.0` | `Dev/scripts/hmbtn_unpack.py` | Verifies SHA-256 disc checksums and extracts `A_FILE.BIN` overlays. |
-| **Container & Save Decoders** | `Live` | `v0.2.0` | `Dev/scripts/hmbtn_*.py` | Parses overlays, sound banks, sprite sheets, `.TIM` images, and diary saves. |
-| **Clean C Rewrite (52 Modules)** | `Live` | `v0.2.1` | `Dev/scripts/craftsmanship_*.py` | Reconstructs 3,828 indexed functions into 52 warning-free C modules. |
-| **Host GTE & Sim Parity Tests** | `Live` | `v0.2.1` | `Dev/scripts/d4_harness/` | Verifies fixed-point `COP2` math and farm/save parity offline. |
-| **Clean-Room `.decomp` Exporter** | `Live` | `v0.2.0` | `Dev/scripts/export_decomp_bundle.py` | Packages schemas and transforms for `reStation` with zero retail leaks. |
-| **Multi-Scene Trace Parity** | `In Progress` | `v0.3.0` | `Dev/scripts/d4_harness/` | Captures deterministic multi-frame farm and festival simulation traces. |
+| **Disc Integrity & Unpacker** | `Live` | `2026-11-14` | `Dev/scripts/hmbtn_unpack.py` | Verifies SHA-256 disc checksums and extracts `A_FILE.BIN` overlays. |
+| **Container & Save Decoders** | `Live` | `2026-11-17` | `Dev/scripts/hmbtn_*.py` | Parses overlays, sound banks, sprite sheets, `.TIM` images, and diary saves. |
+| **Clean C Rewrite (52 Modules)** | `Live` | `2026-11-18` | `Dev/scripts/craftsmanship_*.py` | Reconstructs 3,828 indexed functions into 52 warning-free C modules. |
+| **Host GTE & Sim Parity Tests** | `Live` | `2026-12-08` | `Dev/scripts/d4_harness/` | Verifies 22 fixed-point `COP2`, overlay, save, and multi-scene trace checks. |
+| **Clean-Room `.decomp` Exporter** | `Live` | `2026-11-17` | `Dev/scripts/export_decomp_bundle.py` | Packages schemas and transforms for `reStation` with zero retail leaks. |
+| **Multi-Scene Trace Parity (`D4b`)** | `Live` | `2026-12-08` | `Dev/scripts/run_d4b_lockstep.py` | Verifies 600-frame PS1 oracle lockstep + live `reStation` interpreter witness. |
+| **1:1 Byte-Exact Assembler (`D5`)** | `Live` | `2026-12-08` | `Dev/scripts/build_and_verify_d5.py` | Assembles clean-room MIPS R3000A+GTE `.asm` into 14/14 bit-exact binaries. |
+| **`S5` Archival Round-Trip (`S5`)** | `Live` | `2026-12-08` | `Dev/scripts/verify_s5_archival.py` | Validates bit-exact container, audio, sprite, save, and manual closure. |
 
 ## Capability Details
 

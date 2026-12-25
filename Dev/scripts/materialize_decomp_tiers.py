@@ -16,13 +16,14 @@ import stat
 import sys
 import tempfile
 import time
+import types
 from pathlib import Path
 from typing import Any
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 DEV_DIR = SCRIPT_DIR.parent
 REPO_ROOT = DEV_DIR.parent
-TIER_NAMES = ("D1_Raw", "D2_Structured", "D3_Mapped", "D4_CleanSource")
+TIER_NAMES = ("D1_Raw", "D2_Structured", "D3_Mapped", "D4_CleanSource", "D5_ByteExact")
 
 
 def _setup_logger(log_dir: Path | None) -> logging.Logger:
@@ -49,23 +50,44 @@ def _heartbeat(last_ts: float, msg: str, force: bool = False) -> float:
 
 
 def _rmtree_force(path: Path) -> None:
-    if path.exists():
-        shutil.rmtree(path, onexc=lambda fn, p, _: (os.chmod(p, stat.S_IWRITE | stat.S_IREAD), fn(p)))
+    for attempt in range(8):
+        if not path.exists():
+            return
+        try:
+            shutil.rmtree(path)
+        except OSError:
+            if attempt == 7 and path.exists():
+                raise
+            os.chmod(path, 0o775)
+            for dp, _, fns in os.walk(path, topdown=True):
+                os.chmod(dp, 0o775)
+                [os.chmod(os.path.join(dp, fn), 0o664) for fn in fns]
+            time.sleep(0.05)
 
 
 def _clear_readonly_tree(root: Path) -> int:
-    count = 0
-    for fp in root.rglob("*"):
-        if fp.is_file():
-            os.chmod(fp, stat.S_IWRITE | stat.S_IREAD)
-            count += 1
-    return count
+    files = [fp for fp in root.rglob("*") if fp.is_file()]
+    [os.chmod(fp, stat.S_IWRITE | stat.S_IREAD) for fp in files if not os.access(fp, os.W_OK)]
+    return len(files)
 
 
 def _resolve_tools_root(tools_dir: Path | None) -> Path:
     raw = str(tools_dir) if tools_dir else os.environ.get("RD_DECOMP_TOOLS", "")
-    cand = Path(raw).resolve() if raw else (REPO_ROOT.parent.parent / "Personal" / "R&D" / "Dev" / "tools" / "decomp")
-    return cand.parent if (cand / "stage4_assembler.py").is_file() else cand
+    if raw:
+        c = Path(raw).resolve()
+        return c.parent if (c / "stage4_assembler.py").is_file() else c
+    return next((a / "Personal/R&D/Dev/tools" for a in REPO_ROOT.parents[:4] if (a / "Personal/R&D/Dev/tools/decomp/stage4_assembler.py").is_file()), REPO_ROOT.parents[2] / "Personal/R&D/Dev/tools")
+
+
+def _load_decomp_mod(tools_root: Path, mod_name: str) -> Any:
+    if str(tools_root) not in sys.path:
+        sys.path.insert(0, str(tools_root))
+    try:
+        return importlib.import_module(f"decomp.{mod_name}")
+    except ModuleNotFoundError:
+        pkg = types.ModuleType("decomp"); pkg.__path__ = [str(tools_root / "decomp")]
+        sys.modules["decomp"] = pkg
+        return importlib.import_module(f"decomp.{mod_name}")
 
 
 def _materialize_d1_raw(corpus_dir: Path, tier_dir: Path, logger: logging.Logger) -> dict[str, Any]:
@@ -89,9 +111,7 @@ def _materialize_d2_structured(
     reexp_dir = corpus_dir / "work" / "reexported"
     if not reexp_dir.is_dir() or not any(reexp_dir.glob("*/functions.json")):
         raise FileNotFoundError(str(reexp_dir))
-    if str(tools_root) not in sys.path:
-        sys.path.insert(0, str(tools_root))
-    s4 = importlib.import_module("decomp.stage4_assembler")
+    s4 = _load_decomp_mod(tools_root, "stage4_assembler")
     ts = _heartbeat(0.0, "Assembling D2_Structured from work/reexported...", force=True)
     with tempfile.TemporaryDirectory() as tmp:
         stage_root = Path(tmp) / "track"
@@ -116,9 +136,7 @@ def _copy_readable_tree(src_dir: Path, dst_dir: Path, tools_root: Path) -> tuple
     dst_dir.parent.mkdir(parents=True, exist_ok=True)
     shutil.copytree(src_dir, dst_dir, ignore=shutil.ignore_patterns(".cache", "__pycache__"))
     if (tools_root / "decomp" / "workspace_gen.py").is_file():
-        if str(tools_root) not in sys.path:
-            sys.path.insert(0, str(tools_root))
-        wg = importlib.import_module("decomp.workspace_gen")
+        wg = _load_decomp_mod(tools_root, "workspace_gen")
         wg.rewrite_compile_commands_paths(dst_dir, src_dir, dst_dir)
     c_files = sum(1 for _ in dst_dir.rglob("*.c"))
     files = sum(1 for p in dst_dir.rglob("*") if p.is_file())
@@ -181,6 +199,19 @@ def _materialize_d4_rewrite(
     return {"path": str(tier_dir), "cFiles": c_files, "symbolRecipes": len(sym_map), "rewriteMetadataFiles": len(meta_files)}
 
 
+def _materialize_d5_byte_exact(corpus_dir: Path, tier_dir: Path, logger: logging.Logger) -> dict[str, Any]:
+    if str(SCRIPT_DIR) not in sys.path:
+        sys.path.insert(0, str(SCRIPT_DIR))
+    from build_and_verify_d5 import build_and_verify_d5
+
+    rep, rc = build_and_verify_d5(data_dir=corpus_dir if corpus_dir != (REPO_ROOT / "Corpus") else None, write_report=False)
+    if rc != 0:
+        raise FileNotFoundError(rep.get("message", "D5_ByteExact build failed"))
+    asm_files = sorted(tier_dir.rglob("*.asm")) if tier_dir.is_dir() else []
+    logger.info("Materialized D5_ByteExact: asm_files=%d matched=%s/14", len(asm_files), rep.get("matchedBinaryCount"))
+    return {"path": str(tier_dir), "asmFiles": len(asm_files), "matchedBinaryCount": rep.get("matchedBinaryCount", 0)}
+
+
 def _materialize_synthetic(corpus_dir: Path, selected: list[str], logger: logging.Logger) -> dict[str, Any]:
     tiers_root = corpus_dir / "tiers"
     samples = {
@@ -188,6 +219,7 @@ def _materialize_synthetic(corpus_dir: Path, selected: list[str], logger: loggin
         "D2_Structured": ("src/core_mainloop/core_mainloop_01.c", "/* WARNING: */ void hm_frame_sync_and_poll(void) { int iVar1 = g_core_engine_state_8005e384.draw_ticks; }\n"),
         "D3_Mapped": ("src/core_mainloop/core_mainloop.c", "/** @symbol hm_frame_sync_and_poll @address 0x80011c24 (SLUS_011.15) */\nvoid hm_frame_sync_and_poll(void) { s32 work_acc = g_core_engine_state.draw_ticks; }\n"),
         "D4_CleanSource": ("src/core_mainloop/core_mainloop.c", "/** @symbol hm_frame_sync_and_poll @address 0x80011c24 (SLUS_011.15) */\nvoid hm_frame_sync_and_poll(void) { s32 tick = g_core_engine_state.draw_ticks; }\n"),
+        "D5_ByteExact": ("SLUS_011.15.asm", "; Clean-room synthetic D5 MIPS R3000A\n    .org 0x80011c24\nhm_frame_sync_and_poll:\n    jr $ra\n    nop\n"),
     }
     summary: dict[str, Any] = {}
     for tier in selected:
@@ -234,6 +266,8 @@ def materialize_tiers(
             tiers_out[name] = _materialize_d3_mapped(corpus_dir, dst, tools_root, logger)
         elif name == "D4_CleanSource":
             tiers_out[name] = _materialize_d4_rewrite(corpus_dir, dst, tools_root, logger)
+        elif name == "D5_ByteExact":
+            tiers_out[name] = _materialize_d5_byte_exact(corpus_dir, dst, logger)
     return {"status": "OK", "mode": "live", "dataDir": str(corpus_dir), "tiers": tiers_out}
 
 

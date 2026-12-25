@@ -90,7 +90,8 @@ def _emit_heartbeat(cur: int, total: int, label: str, start_ts: float, last_ts: 
 
 
 def _zig_env(work_dir: Path) -> dict[str, str]:
-    cache_dir = (work_dir / "zig-cache").resolve()
+    del work_dir
+    cache_dir = Path(tempfile.gettempdir()) / "hmbtn-zig-cache"
     cache_dir.mkdir(parents=True, exist_ok=True)
     return {**os.environ, "ZIG_LOCAL_CACHE_DIR": str(cache_dir), "ZIG_GLOBAL_CACHE_DIR": str(cache_dir)}
 
@@ -117,7 +118,8 @@ def _resolve_parity_sources(readable_dir: Path) -> list[Path]:
         "sys_run_vsync_cb_and_swap", "sys_set_vsync_stride", "sys_get_vsync_stride", "sys_set_draw_enable",
         "sys_set_frame_sync_flag", "sys_get_highram_free_bytes", "sys_get_highram_arena_ptr", "hm_prng_next",
         "hm_event_flag_get", "hm_event_flag_set", "hm_cd_init_afile_system", "cd_stop_xa_stream", "cd_send_xa_seek_cmd",
-        "hm_gte_project_svector_to_ot", "gfx_gte_rtps_get_otz", "p11_field_get_tool_family_index",
+        "hm_gte_project_svector_to_ot", "gfx_gte_rtps_get_otz", "hm_sprite_step_0x0e_frame",
+        "p11_field_get_tool_family_index", "p11_core_step_daily_npc_affection",
         "p11_field_calc_effective_stamina_cost", "p11_field_calc_fishing_tension_decay",
         "p11_field_calc_fishing_reel_power", "p11_field_add_tool_experience",
     }
@@ -168,15 +170,17 @@ def build_and_verify(zig_exe: Path, readable_dir: Path, work_dir: Path, standalo
     d4_sources = sorted(harness_dir.glob("*.c"))
     if not d4_sources:
         raise RuntimeError("No C translation units found in Dev/scripts/d4_harness/")
-    runner_exe, host_objs, host_warns = host_root / "d4_parity_runner.exe", [], 0
-    ps1_hflags = [str(zig_exe), "cc", "-target", "x86-windows-gnu", "-ffreestanding", "-fno-builtin", "-std=gnu11", "-O1", "-fno-strict-aliasing", "-Wall", "-Wextra", "-Wno-unused-parameter", "-DHM_HOST_PARITY", f"-I{inc}", f"-I{harness_dir}", "-include", compat]
+    host_target = "x86-windows-gnu" if sys.platform == "win32" else "x86-linux-musl"
+    runner_exe = (host_root / "d4_parity_runner.exe") if sys.platform == "win32" else (Path(tempfile.gettempdir()) / "hmbtn_d4_parity_runner")
+    host_objs, host_warns = [], 0
+    ps1_hflags = [str(zig_exe), "cc", "-target", host_target, "-ffreestanding", "-fno-builtin", "-std=gnu11", "-O1", "-fno-strict-aliasing", "-Wall", "-Wextra", "-Wno-unused-parameter", "-DHM_HOST_PARITY", f"-I{inc}", f"-I{harness_dir}", "-include", compat]
     for idx, src in enumerate([*parity_sources, globals_defs_c, host_stubs_c]):
         obj = host_root / f"p2_{idx}_{src.stem}.o"; host_objs.append(str(obj))
         cr = subprocess.run([*ps1_hflags, "-c", str(src), "-o", str(obj)], env=env, capture_output=True, text=True)
         host_warns += len(re.findall(r": warning:", cr.stderr or ""))
         if cr.returncode != 0 or host_warns != 0:
             raise RuntimeError(f"Pass2 TU failed ({src.name}, warns={host_warns}):\n{(cr.stderr or '')[:1200]}")
-    host_cmd = [str(zig_exe), "cc", "-target", "x86-windows-gnu", "-std=gnu11", "-O1", "-fno-strict-aliasing", "-Wall", "-Wextra", "-Wno-unused-parameter", "-DHM_HOST_PARITY", f"-I{inc}", f"-I{harness_dir}", *host_objs, *[str(s) for s in d4_sources], "-o", str(runner_exe)]
+    host_cmd = [str(zig_exe), "cc", "-target", host_target, "-std=gnu11", "-O1", "-fno-strict-aliasing", "-Wall", "-Wextra", "-Wno-unused-parameter", "-DHM_HOST_PARITY", f"-I{inc}", f"-I{harness_dir}", *host_objs, *[str(s) for s in d4_sources], "-o", str(runner_exe)]
     host_build = subprocess.run(host_cmd, env=env, capture_output=True, text=True)
     host_warns += len(re.findall(r": warning:", host_build.stderr or ""))
     warn_cnt += host_warns
@@ -196,12 +200,12 @@ def build_and_verify(zig_exe: Path, readable_dir: Path, work_dir: Path, standalo
     is_passed = len(fails) == 0 and warn_cnt == 0 and tell_cnt == 0 and total_cnt > 0 and passed_cnt == total_cnt
     report = {
         "schemaVersion": 2, "gameId": game_id, "generatedAtUtc": now_utc, "verifiedAtUtc": now_utc,
-        "zigTarget": "mipsel-freestanding-eabi", "zigCpu": "mips2", "readableFiles": len(c_files),
+        "zigTarget": "mipsel-freestanding-eabi", "zigCpu": "mips2", "compilerFlags": ["-Wall", "-Wextra", "-Wno-unused-parameter"], "readableFiles": len(c_files),
         "compiledFileCount": len(c_files), "compiledFiles": len(c_files), "totalObjects": len(all_tus),
         "elf32MipsVerifiedObjects": len(all_tus) - elf_bad, "archivePath": archive_path.relative_to(archive_base).as_posix(),
         "fileSizeBytes": archive_path.stat().st_size, "compilerErrorCount": len(fails), "compilerWarningCount": warn_cnt,
         "craftsmanshipTellCount": tell_cnt, "compilerErrors": len(fails), "compilerWarnings": warn_cnt,
-        "parityTarget": "x86-windows-gnu", "assertionsPassedCount": passed_cnt, "assertionsTotalCount": total_cnt,
+        "parityTarget": host_target, "assertionsPassedCount": passed_cnt, "assertionsTotalCount": total_cnt,
         "parityTestsPassed": passed_cnt, "parityPassed": is_passed, "isPassed": is_passed,
         "parityResults": [{"name": t["name"], "isPassed": bool(t.get("isPassed", t.get("passed")))} for t in pj.get("tests", [])],
     }
@@ -240,8 +244,10 @@ def main(argv: list[str] | None = None) -> int:
         sys.path.insert(0, str(tools_dir))
         from decomp.manifest_schema import load_manifest, save_manifest
         m_path = DEV_DIR / "research.manifest.json"; m_data = load_manifest(m_path)
-        m_data["currentDecompTier"] = "D4" if rep["isPassed"] else "D3"
-        m_data["goalDecompTier"] = "D4"
+        if m_data.get("currentDecompTier") != "D5":
+            m_data["currentDecompTier"] = "D4" if rep["isPassed"] else "D3"
+        if m_data.get("goalDecompTier") not in ("D4", "D5"):
+            m_data["goalDecompTier"] = "D4"
         m_data.setdefault("gates", {})["D4"] = {"passed": bool(rep["isPassed"]), "verifiedAtUtc": rep["generatedAtUtc"] if rep["isPassed"] else None, "report": "schemas/d4_build_report.json"}
         save_manifest(m_path, m_data)
     print(json.dumps({"mode": "corpus", "isPassed": rep["isPassed"], "compiledFileCount": rep["compiledFileCount"], "fileSizeBytes": rep["fileSizeBytes"], "assertionsPassedCount": rep["assertionsPassedCount"], "assertionsTotalCount": rep["assertionsTotalCount"]}, indent=2))

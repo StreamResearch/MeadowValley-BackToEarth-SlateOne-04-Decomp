@@ -148,6 +148,49 @@ static inline void gte_avsz3_b(void) {
     g_gte_ctrl[31] = flg;
 }
 
+static inline void gte_avsz4_b(void) {
+    uint32_t flg = 0u;
+    int64_t sum = (int64_t)(uint16_t)g_gte_data[16] + (int64_t)(uint16_t)g_gte_data[17] +
+                  (int64_t)(uint16_t)g_gte_data[18] + (int64_t)(uint16_t)g_gte_data[19];
+    int64_t mac0 = (int64_t)(int16_t)g_gte_ctrl[30] * sum;
+    g_gte_data[24] = (uint32_t)(int32_t)mac0;
+    g_gte_data[7] = (uint32_t)hm_gte_clamp(mac0 >> 12, 0, 0xFFFF, &flg, 1u << 18);
+    g_gte_ctrl[31] = flg;
+}
+
+static inline void gte_op_b(int sf) {
+    uint32_t flg = 0u;
+    int shift = sf ? 12 : 0;
+    int64_t d1 = (int16_t)g_gte_ctrl[0], d2 = (int16_t)g_gte_ctrl[2], d3 = (int16_t)g_gte_ctrl[4];
+    int64_t ir1 = (int16_t)g_gte_data[9], ir2 = (int16_t)g_gte_data[10], ir3 = (int16_t)g_gte_data[11];
+    int64_t m1 = (d2 * ir3 - d3 * ir2) >> shift;
+    int64_t m2 = (d3 * ir1 - d1 * ir3) >> shift;
+    int64_t m3 = (d1 * ir2 - d2 * ir1) >> shift;
+    g_gte_data[25] = (uint32_t)(int32_t)m1;
+    g_gte_data[26] = (uint32_t)(int32_t)m2;
+    g_gte_data[27] = (uint32_t)(int32_t)m3;
+    g_gte_data[9] = (uint32_t)hm_gte_clamp(m1, -0x8000, 0x7FFF, &flg, 1u << 24);
+    g_gte_data[10] = (uint32_t)hm_gte_clamp(m2, -0x8000, 0x7FFF, &flg, 1u << 23);
+    g_gte_data[11] = (uint32_t)hm_gte_clamp(m3, -0x8000, 0x7FFF, &flg, 1u << 22);
+    g_gte_ctrl[31] = flg;
+}
+
+static inline void gte_rtpt_b(void) {
+    uint32_t vxy[3] = {g_gte_data[0], g_gte_data[2], g_gte_data[4]};
+    uint32_t vz[3] = {g_gte_data[1], g_gte_data[3], g_gte_data[5]};
+    uint32_t agg_flg = 0u;
+    for (int i = 0; i < 3; i++) {
+        g_gte_data[0] = vxy[i];
+        g_gte_data[1] = vz[i];
+        gte_rtps();
+        agg_flg |= (g_gte_ctrl[31] & 0x7FFFF000u);
+    }
+    g_gte_data[0] = vxy[0];
+    g_gte_data[1] = vz[0];
+    if (agg_flg & 0x7F87E000u) agg_flg |= 0x80000000u;
+    g_gte_ctrl[31] = agg_flg;
+}
+
 #define gte_stflg(p) do { *(p) = (long)(int32_t)g_gte_ctrl[31]; } while (0)
 #define gte_stsxy(p) do { *(p) = (long)(int32_t)g_gte_data[14]; } while (0)
 #define gte_stszotz(p) do { *(p) = (long)(int32_t)(g_gte_data[19] >> 2); } while (0)
@@ -171,8 +214,11 @@ static inline void copFunction(int cop, uint32_t cmd) {
     uint32_t op = cmd & 0x3Fu;
     if (op == 0x01u) gte_rtps();
     else if (op == 0x06u) gte_nclip_b();
+    else if (op == 0x0Cu) gte_op_b((int)((cmd >> 19) & 1u));
     else if (op == 0x28u) gte_sqr0_b((int)((cmd >> 19) & 1u));
     else if (op == 0x2Du) gte_avsz3_b();
+    else if (op == 0x2Eu) gte_avsz4_b();
+    else if (op == 0x30u) gte_rtpt_b();
 }
 
 #define setCopReg(cop, reg, val, ...) hm_gte_set_cop_reg((cop), (int)(reg), (uint32_t)(val))
@@ -183,8 +229,7 @@ static inline void copFunction(int cop, uint32_t cmd) {
 #define gte_SetBackColor(r, g, b) ((void)(r), (void)(g), (void)(b))
 #define gte_SetColorMatrix(m) ((void)(m))
 #define gte_SetLightMatrix(m) ((void)(m))
-#define gte_avsz4() ((void)0)
-#define gte_avsz4_b() ((void)0)
+#define gte_avsz4() gte_avsz4_b()
 #define gte_gpf0(x) ((void)(x))
 #define gte_ldIR0(x) ((void)(x))
 #define gte_ldIR1(x) ((void)(x))
@@ -211,12 +256,11 @@ static inline void copFunction(int cop, uint32_t cmd) {
 #define gte_ldsv_(a, b, c) ((void)(a), (void)(b), (void)(c))
 #define gte_ldtr(a, b, c) ((void)(a), (void)(b), (void)(c))
 #define gte_ldv3(a, b, c) ((void)(a), (void)(b), (void)(c))
-#define gte_op0_b(x) ((void)(x))
-#define gte_op12_b() ((void)0)
+#define gte_op0_b(x) gte_op_b((int)(x))
+#define gte_op12_b() gte_op_b(1)
 #define gte_rtir() ((void)0)
 #define gte_rtir_b() ((void)0)
 #define gte_rtir_sf0_b() ((void)0)
-#define gte_rtpt_b() ((void)0)
 #define gte_stFLAG() ((int32_t)0)
 #define gte_stLZCR() ((int32_t)0)
 #define gte_stR11R12() ((int32_t)0)

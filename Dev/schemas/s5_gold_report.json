@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 2,
+  "gameId": "harvest-moon-btn",
+  "generatedAtUtc": "2026-12-08T11:13:09.296Z",
+  "verifiedAtUtc": "2026-12-08T11:13:09.296Z",
+  "isPassed": true,
+  "mismatchedBytes": 0,
+  "unresolvedFieldCount": 0,
+  "roundTripPassedCount": 6,
+  "roundTripTotalCount": 6,
+  "checks": [
+    {
+      "name": "afile_hdt_bin_roundtrip",
+      "isPassed": true,
+      "mismatchedBytes": 0,
+      "detail": "partitions=32 totalBytes=133935104"
+    },
+    {
+      "name": "overlays_13_afile_link_roundtrip",
+      "isPassed": true,
+      "mismatchedBytes": 0,
+      "detail": "matched=13/13"
+    },
+    {
+      "name": "part9_sound_and_xa_roundtrip",
+      "isPassed": true,
+      "mismatchedBytes": 0,
+      "detail": "vab=39 seq=36 xa=4"
+    },
+    {
+      "name": "sprites_0x0e_and_tim_roundtrip",
+      "isPassed": true,
+      "mismatchedBytes": 0,
+      "detail": "packs=52/52 tims=12/12"
+    },
+    {
+      "name": "diary_save_3tier_xor_roundtrip",
+      "isPassed": true,
+      "mismatchedBytes": 0,
+      "detail": "payloadBytes=31877 tamperRejected=True"
+    },
+    {
+      "name": "specs_and_manual_shelf_closure",
+      "isPassed": true,
+      "mismatchedBytes": 0,
+      "detail": "docsOk=True covOk=True reportsOk=True"
+    }
+  ]
+}

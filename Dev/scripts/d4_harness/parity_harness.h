@@ -28,6 +28,15 @@ extern s32 p11_field_calc_effective_stamina_cost(s32 base_cost);
 extern s32 p11_field_calc_fishing_tension_decay(s32 fish_timer);
 extern s32 p11_field_calc_fishing_reel_power(s32 fish_timer);
 extern void p11_field_add_tool_experience(HmPlayerState *player_state, s32 xp_delta);
+extern void p11_core_step_4phase_frame_timer(s16 *anim_timer);
+extern s32 p11_field_get_seed_season_index(s32 item_id);
+extern bool32 p11_field_is_item_seed_bag(s16 item_id);
+extern s32 p11_field_compare_axis_sign(s32 cur_coord, s32 target_coord);
+extern void p11_core_step_daily_npc_affection(void);
+extern void hm_sprite_step_0x0e_frame(HmSpriteActor *anim_data);
+extern void hm_clut_lerp_rgb_triple(s32 base_val, s32 target_val, s32 *out_r, s32 *out_g, s32 *out_b);
+extern void gfx_vec3_copy(u32 *dst, u32 *src);
+extern void gfx_vec3_sub(s32 *dst, s32 *src);
 
 typedef struct D4ParityResult {
     const char *name;
@@ -51,3 +60,4 @@ int d4_read_file_head(const char *path, uint8_t *buf, size_t max_len, size_t *ou
 int d4_run_media_cd_tests(const char *standalone_dir, D4ParityResult *out, int max_out);
 int d4_run_core_sys_tests(D4ParityResult *out, int max_out);
 int d4_run_sim_and_gte_tests(D4ParityResult *out, int max_out);
+int d4_run_overlay_and_trace_tests(const char *trace_out, D4ParityResult *out, int max_out);

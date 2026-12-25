@@ -165,7 +165,7 @@ def run_checks(data_dir: Path | None, offline_synthetic: bool, zig_exe: Path | N
     _check("D4.parity", is_passed is True and passed_cnt >= 12 and total_cnt >= 12 and passed_cnt == total_cnt, f"isPassed={is_passed} assertions={passed_cnt}/{total_cnt}", failures)
 
     d4_gate = ((manifest.get("gates") or {}).get("D4") or {})
-    _check("D4.manifest", manifest.get("currentDecompTier") == "D4" and d4_gate.get("passed") is True, f"tier={manifest.get('currentDecompTier')} gate={d4_gate.get('passed')}", failures)
+    _check("D4.manifest", manifest.get("currentDecompTier") in ("D4", "D5") and d4_gate.get("passed") is True, f"tier={manifest.get('currentDecompTier')} gate={d4_gate.get('passed')}", failures)
 
     harness_dir = SCRIPT_DIR / "d4_harness"
     harness_c, harness_h = sorted(harness_dir.glob("*.c")), sorted(harness_dir.glob("*.h"))

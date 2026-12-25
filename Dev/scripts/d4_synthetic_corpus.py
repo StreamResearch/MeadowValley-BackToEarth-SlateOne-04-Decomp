@@ -9,7 +9,7 @@ import re
 import struct
 from pathlib import Path
 
-ARRAY_BUMP = {"g_cd_afile_toc_head": 64, "g_cd_xa_channel_table": 64}
+ARRAY_BUMP = {"g_cd_afile_toc_head": 64, "g_cd_xa_channel_table": 64, "g_npc_actor_tbl_base": 9000}
 HOOKED_FUNCS = {
     "ResetCallback", "DrawSync", "hm_cd_is_queue_busy", "hm_gpu_swap_buffers_and_draw_ot",
     "SsSetSerialVol", "CdControl", "CdIntToPos", "main",
@@ -25,7 +25,7 @@ EXTRA_STUBS = {
 
 _HDR_TYPES = (
     "#pragma once\n#include <stdint.h>\n#include <stddef.h>\n"
-    "typedef uint8_t u8; typedef uint16_t u16; typedef uint32_t u32;\n"
+    "typedef uint8_t u8; typedef uint16_t u16; typedef uint32_t u32; typedef uint32_t bool32;\n"
     "typedef int16_t s16; typedef int32_t s32; typedef uint32_t uint; typedef unsigned char u_char;\n"
     "typedef struct SVECTOR { s16 vx; s16 vy; s16 vz; s16 pad; } SVECTOR;\n"
     "typedef struct VECTOR { s32 vx; s32 vy; s32 vz; s32 pad; } VECTOR;\n"
@@ -34,13 +34,15 @@ _HDR_TYPES = (
     "typedef struct HmAfileTocEntry { u32 offset_bytes; u32 size_bytes; u32 sector_lba; } HmAfileTocEntry;\n"
     "typedef struct HmEngineState { void (*frame_fn)(void); void (*vsync_cb)(void); u8 *prim_arena; } HmEngineState;\n"
     "typedef struct HmCalendarClock { u16 season; u16 day; u16 day_of_week; u16 hour; u16 minute; } HmCalendarClock;\n"
+    "typedef struct HmSpriteActor { u16 flags; u16 anim_flags; u16 anim_id; u16 frame_idx; u16 frame_timer; u16 pad; void *sec3_ptr; void *sec4_ptr; } HmSpriteActor;\n"
     "typedef struct HmPlayerState { u8 pad0[0x36]; u16 action_flags; u16 facing_dir; u16 tool_exp_and_timers[17]; u8 pad1[0x14]; u16 action_sub_vars[13]; u8 pad2[0x96]; } HmPlayerState;\n"
 )
 
 _HDR_COMPAT = (
     "#pragma once\n#include <stdint.h>\n#include <stddef.h>\n"
     "#ifndef HMBTN_PS1_COMPAT_EXTS\n#define HMBTN_PS1_COMPAT_EXTS\n"
-    "typedef int (*HmCallbackFn)(void);\n"
+    "typedef int32_t (*HmCallbackFn)(void);\n"
+    "extern HmCallbackFn g_core_dispatch_scene_fx_callback_jtbl_ptr_1[];\n"
     "extern int hm_res_cd_wait_load_sync(void);\n"
     "extern int hm_res_spr_anim_step_a(void);\n"
     "extern int hm_res_spr_anim_step_b(void);\n"
@@ -98,6 +100,12 @@ def _gte_c() -> str:
              "u32 hm_gte_project_svector_to_ot(s32 *out_screen, SVECTOR *world_pos) { s32 reg_buf[4]; gte_ldv0(world_pos); gte_rtps(); gte_stflg(&reg_buf[2]); if (reg_buf[2] < 0) return 0u; gte_stsxy(&reg_buf[0]); if (out_screen != NULL) { out_screen[0] = (s32)(s16)((u32)reg_buf[0] & 0xffffu); out_screen[1] = (s32)(s16)((u32)reg_buf[0] >> 16); } gte_stszotz(&reg_buf[2]); return (u32)reg_buf[2]; }"),
         _dox("Return GTE RTPS OTZ depth.", "gfx_gte_rtps_get_otz", f"0x8001e088 ({slus})", d,
              "u32 gfx_gte_rtps_get_otz(SVECTOR *vertex) { s32 reg_buf[4]; gte_ldv0(vertex); gte_rtps(); gte_stsxy(&reg_buf[0]); gte_stotz(&reg_buf[2]); return (u32)reg_buf[2]; }"),
+        _dox("Linearly interpolate 3-channel RGB triple.", "hm_clut_lerp_rgb_triple", f"0x8001f278 ({slus})", d,
+             "void hm_clut_lerp_rgb_triple(s32 base_val, s32 target_val, s32 *out_r, s32 *out_g, s32 *out_b) { s32 step = (target_val < base_val) ? 0 : (target_val - base_val); for (s32 ch = 0; ch < 3; ch++) out_b[ch] = ((out_r[ch] - out_g[ch]) * step) / target_val + out_g[ch]; }"),
+        _dox("Copy 3D vector.", "gfx_vec3_copy", f"0x8001f338 ({slus})", d, "void gfx_vec3_copy(u32 *dst, u32 *src) { dst[0] = src[0]; dst[1] = src[1]; dst[2] = src[2]; }"),
+        _dox("Subtract 3D vectors in place.", "gfx_vec3_sub", f"0x8001f39c ({slus})", d, "void gfx_vec3_sub(s32 *dst, s32 *src) { dst[0] -= src[0]; dst[1] -= src[1]; dst[2] -= src[2]; }"),
+        _dox("Step 0x0E sprite animation frame.", "hm_sprite_step_0x0e_frame", f"0x800158e4 ({slus})", d,
+             "void hm_sprite_step_0x0e_frame(HmSpriteActor *anim_data) { if ((anim_data->flags & 4u) != 0u) return; const s16 *hdr = (const s16 *)((const u8 *)anim_data->sec3_ptr + (u32)anim_data->anim_id * 4u); const u8 *fb = (const u8 *)anim_data->sec4_ptr + (u32)anim_data->frame_idx * 10u + (u32)(u16)hdr[1]; u16 clr = anim_data->anim_flags & 0xfcffu; u16 nt = (u16)(anim_data->frame_timer + 1u); anim_data->frame_timer = nt; anim_data->anim_flags = clr; u32 mt = ((u32)fb[6] + 1u) >> 1; if ((s32)(s16)nt < (s32)mt) { g_gfx_sprite_0x0e_frame_value = 1u; return; } anim_data->frame_timer = 0u; anim_data->frame_idx++; u8 cb = fb[7]; if (hdr[0] <= (s16)(u16)anim_data->frame_idx) { anim_data->anim_flags = clr | 0x100u; if ((cb & 0x80u) == 0u) { anim_data->frame_idx = (u16)(cb & 0x7fu); anim_data->anim_flags = clr | 0x200u; } } if (cb == 0xffu) { anim_data->frame_timer = (u16)mt; anim_data->frame_idx--; } }"),
     ])
 
 
@@ -114,6 +122,13 @@ def _ovl11_c() -> str:
              "s32 p11_field_calc_fishing_reel_power(s32 fish_timer) { s32 step = (fish_timer / 0x3c) * 7 + 0x32; return (step > 0x7f) ? 0x7f : step; }"),
         _dox("Accumulate saturated tool experience.", "p11_field_add_tool_experience", f"0x800cd5bc ({ovl})", d,
              "void p11_field_add_tool_experience(HmPlayerState *player_state, s32 xp_delta) { if ((player_state->action_flags & 8u) == 0u) { s32 slot = ((s16)player_state->action_sub_vars[10] - 1) / 5; s32 tot = xp_delta + (s32)player_state->tool_exp_and_timers[slot + 3]; player_state->tool_exp_and_timers[slot + 3] = (u16)((tot > 0xffff) ? 0xffff : tot); } }"),
+        _dox("Step 4-phase frame timer.", "p11_core_step_4phase_frame_timer", f"0x800bfadc ({ovl})", d,
+             "void p11_core_step_4phase_frame_timer(s16 *anim_timer) { if ((anim_timer[1] + 1) < 30) { anim_timer[1]++; return; } anim_timer[1] = 0; anim_timer[0] = ((anim_timer[0] + 1) < 4) ? (s16)(anim_timer[0] + 1) : 0; }"),
+        _dox("Map seed item id to season index.", "p11_field_get_seed_season_index", f"0x800ce528 ({ovl})", d, "s32 p11_field_get_seed_season_index(s32 item_id) { return (s32)(s16)(item_id - 0x70); }"),
+        _dox("Test whether item_id is a seed bag.", "p11_field_is_item_seed_bag", f"0x800ce53c ({ovl})", d, "bool32 p11_field_is_item_seed_bag(s16 item_id) { return (u32)(((u32)(s32)item_id - 0x7du) < 6u); }"),
+        _dox("Compare coordinate against target.", "p11_field_compare_axis_sign", f"0x800d0600 ({ovl})", d, "s32 p11_field_compare_axis_sign(s32 cur_coord, s32 target_coord) { if (cur_coord == target_coord) return 0; return (cur_coord < target_coord) ? 1 : 2; }"),
+        _dox("Step daily NPC affection.", "p11_core_step_daily_npc_affection", f"0x800c1d68 ({ovl})", d,
+             "void p11_core_step_daily_npc_affection(void) { s16 *e = g_npc_actor_tbl_base; for (s32 i = 0; i < 37; i++) { u32 alt = ((u32)(s32)(s16)(i - 3) < 0x12u) ? (u32)(g_core_dispatch_scene_fx_callback_jtbl_ptr_1[(s16)(i - 3)]()) : 0u; s32 pts = (s32)(u16)e[2], lvl = (s32)e[1]; if ((e[0xf] & 0x400u) != 0u) { if (alt == 1u) pts += 200; else lvl++; } e[2] = (s16)((pts > 0xffff) ? 0xffff : pts); e[1] = (s16)((lvl > 0xff) ? 0xff : lvl); if (i == (s32)(s16)g_core_calendar_event_flags_daily_scene_counter) hm_event_flag_set(0x4bu, ((e[0xf] & 0x200u) != 0u) ? 1 : 0); e[0xf] = (s16)((u16)e[0xf] & 0xf9ffu); e += 0xea; } }"),
     ])
 
 
@@ -130,7 +145,7 @@ def _generate_globals_and_stubs(readable_dir: Path, out_dir: Path, defined_fns: 
             if not name_m or (nm := name_m.group(1)) in seen:
                 continue
             seen.add(nm)
-            defn = re.sub(r"\[\s*\]", "[64]", decl)
+            defn = re.sub(r"\[\s*\]", f"[{ARRAY_BUMP.get(nm, 64)}]", decl)
             if nm in ARRAY_BUMP and "[" not in defn:
                 defn = re.sub(rf"\b{re.escape(nm)}\b$", f"{nm}[{ARRAY_BUMP[nm]}]", defn)
             g_lines.append(f"{defn};")
@@ -188,11 +203,14 @@ def _seed_synthetic_corpus(root: Path) -> tuple[Path, Path, Path]:
         "extern u32 g_cd_xa_target_lba;", "extern u32 g_cd_xa_cmd_counter;", "extern u32 g_cd_xa_last_seek_lba;",
         "extern u32 g_cd_xa_ready_flag;", "extern u32 g_hm_event_flags_bitset[];", "extern HmCalendarClock g_farm_calendar_clock;",
         "extern s16 g_farm_current_weather;", "extern u32 g_sys_highram_reserved_base;",
+        "extern u32 g_gfx_sprite_0x0e_frame_value;", "extern s16 g_npc_actor_tbl_base[];",
+        "extern u16 g_core_calendar_event_flags_daily_scene_counter;",
     ]) + "\n", encoding="utf-8")
     (inc_dir / "harvestmoonbtn_functions.h").write_text(
         "int ResetCallback(void);\nint DrawSync(int mode);\nu32 hm_cd_is_queue_busy(void);\n"
         "void hm_gpu_swap_buffers_and_draw_ot(void);\nvoid SsSetSerialVol(char s_num, short voll, short volr);\n"
-        "int CdControl(u_char com, u_char *param, u_char *result);\nCdlLOC *CdIntToPos(int i, CdlLOC *p);\n",
+        "int CdControl(u_char com, u_char *param, u_char *result);\nCdlLOC *CdIntToPos(int i, CdlLOC *p);\n"
+        "u32 hm_event_flag_set(u32 bit_idx, s16 value);\n",
         encoding="utf-8",
     )
     (core_dir / "core_mainloop.c").write_text(_core_c(), encoding="utf-8")
